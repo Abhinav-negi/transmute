@@ -1,4 +1,4 @@
-/* Converter UI, "Cloud edge" (docs/design-direction.md). Tokens come from tokens.css; every class is tm- prefixed. */
+/* Converter UI, "Cloud edge". Tokens come from tokens.css; every class is tm- prefixed. */
 .tm {
   --tm-warn-soft: #FBF2E4; /* no token for it: --warn on this is 4.9:1 */
   --tm-rim: 2px;

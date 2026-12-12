@@ -1,4 +1,4 @@
-/* Transmute "Cloud edge" tokens. Spec: docs/design-direction.md. Every space/radius value is on the 8-pt grid. */
+/* Transmute "Cloud edge" tokens. Every space/radius value is on the 8-pt grid. */
 @property --a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 
 :root {

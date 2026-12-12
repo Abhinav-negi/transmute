@@ -29,7 +29,7 @@ import engine
 SETTINGS = os.path.join(GLib.get_user_config_dir(), "transmute", "settings.json")
 BADGE = {"ready": "Ready", "converting": "Converting", "done": "Done", "skipped": "Skipped",
          "failed": "Failed", "unsupported": "Can't convert"}
-# each state's drawn mark and its colour (docs/design-direction.md, "States"); converting shows the fringe bar instead
+# each state's drawn mark and its colour; converting shows the fringe bar instead
 MARK = {"ready": "#526173", "done": "#0B7458", "skipped": "#526173", "failed": "#BE2F64", "unsupported": "#9A5B00"}
 fmt_size = GLib.format_size
 

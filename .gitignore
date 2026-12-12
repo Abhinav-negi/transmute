@@ -3,3 +3,8 @@ __pycache__/
 .env*
 .vercel/
 node_modules/
+
+# Personal design/working notes (kept out of the repo)
+.impeccable/
+PRODUCT.md
+docs/design-direction.md

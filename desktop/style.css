@@ -1,4 +1,4 @@
-/* Transmute: "Cloud edge" (docs/design-direction.md). GTK >= 4.10 CSS: named colours, no var(), no conic-gradient.
+/* Transmute: "Cloud edge". GTK >= 4.10 CSS: named colours, no var(), no conic-gradient.
    Colour means "transformation is happening here": the fringe sits only on the drop cloud, the active format chip
    and progress fills. Everything else is slate on cloud-white. Spacing and radii stay on the 8-pt grid. */
 @define-color sky #F3F7FB;

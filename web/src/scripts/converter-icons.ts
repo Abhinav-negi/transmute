@@ -1,4 +1,4 @@
-// The converter's one drawn icon set: 24 grid, 1.75 stroke, round caps and joins, currentColor. Spec: docs/design-direction.md "Icons".
+// The converter's one drawn icon set: 24 grid, 1.75 stroke, round caps and joins, currentColor.
 const PAGE = '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>';
 const P = {
   upload: '<path d="M7.5 18H7a4.5 4.5 0 1 1 .9-8.9A6 6 0 0 1 19 10a4 4 0 0 1-1 7.9h-1.5"/><path d="M12 20v-8M9 15l3-3 3 3"/>',
