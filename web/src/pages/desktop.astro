@@ -38,27 +38,23 @@ const features = [
 ];
 ---
 <Base title={title} description={description} path={path} breadcrumbs={crumbs} jsonld={app}>
-  <section class="wrap page-head hero-d">
-    <div>
-      <span class="badge" style="--k:#B45309">Linux app</span>
-      <h1 style="margin-top:var(--s2)">Transmute for Linux</h1>
-      <p>Everything the web converter does, without the limits of a browser tab. Built with GTK 4 and libadwaita, so it fits right into GNOME.</p>
-      <p class="row" style="flex-wrap:wrap;margin-top:var(--s3)"><a class="btn primary" href="#install">Install it</a><a class="btn ghost" href={github}>Source on GitHub</a></p>
-    </div>
-    <img src="/art/desk.svg" alt="" width="180" height="180" />
+  <section class="wrap page-head">
+    <h1>Transmute for Linux</h1>
+    <p class="lede">Everything the web converter does, without the limits of a browser tab. Built with GTK 4 and libadwaita, so it fits right into GNOME.</p>
+    <p class="row actions"><a class="btn primary" href="#install">Install it</a><a class="btn ghost" href={github}>Source on GitHub</a></p>
   </section>
 
   {shot && (
     <section class="wrap">
-      <img class="shot card lift" src="/art/desktop-screenshot.png" alt="The Transmute desktop app converting a folder of clips" width="1200" height="800" loading="lazy" />
+      <img class="shot" src="/art/desktop-screenshot.png" alt="The Transmute desktop app converting a folder of clips" width="980" height="768" />
     </section>
   )}
 
   <section class="wrap section">
     <h2>What you get</h2>
-    <div class="grid grid-3">
-      {features.map(([h, p]) => <div class="card"><h3>{h}</h3><p class="small muted" style="margin-top:var(--s1)">{p}</p></div>)}
-    </div>
+    <dl class="defs">
+      {features.map(([h, p]) => <div><dt>{h}</dt><dd>{p}</dd></div>)}
+    </dl>
   </section>
 
   <section class="wrap section prose" id="install">
@@ -73,13 +69,12 @@ const features = [
     <h3>Get it</h3>
     <pre><code>git clone {github} && cd transmute/desktop && ./install.sh</code></pre>
     <p>That adds Transmute to your app menu. To update later, run <code>git pull</code> in the same folder.</p>
-    <p class="small muted">Just need a quick conversion? The <a href="/">web version</a> works on any device, no install.</p>
+    <p class="muted">Just need a quick conversion? The <a href="/">web version</a> works on any device, no install.</p>
   </section>
 </Base>
 
 <style>
-  .hero-d { display: grid; grid-template-columns: 1fr auto; gap: var(--s4); align-items: center; }
-  .hero-d img { width: 180px; height: 180px; }
-  .shot { width: 100%; height: auto; padding: 0; overflow: hidden; }
-  @media (max-width: 720px) { .hero-d { grid-template-columns: 1fr; } .hero-d img { display: none; } }
+  .actions { margin-top: var(--sp-4); }
+  .shot { width: 100%; max-width: 980px; border-radius: var(--r-3); box-shadow: var(--shadow); }
+  #install { scroll-margin-top: var(--sp-4); }
 </style>

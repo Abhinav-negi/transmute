@@ -1,58 +1,52 @@
 ---
 // In-browser converter. Props: target?: catalog target id to preselect; category?: catalog category id.
 import "../styles/converter.css";
+import { icon } from "../scripts/converter-icons";
 interface Props { target?: string; category?: string }
 const { target, category } = Astro.props;
-const icon = (d: string) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const I = {
-  upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
-  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
-  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
-  download: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
-};
 ---
 <section class="tm" data-target={target} data-category={category} aria-label="File converter">
-  <div class="tm-drop" data-drop>
-    <button type="button" class="tm-drop-hit" data-browse aria-label="Browse files, or drop files or folders here"></button>
-    <span class="tm-drop-icon" set:html={icon(I.upload)} />
-    <p class="tm-drop-title">Drop files or folders</p>
-    <p class="tm-drop-sub">or <span class="tm-link">browse files</span> · <button type="button" class="tm-link tm-folder" data-folder>pick a folder</button></p>
-    <p class="tm-private"><span set:html={icon(I.lock)} />Your files never leave this device</p>
-    <input type="file" multiple hidden data-files />
-    <input type="file" multiple hidden webkitdirectory data-dir />
-  </div>
-
-  <div class="tm-work" data-work hidden>
-    <div class="tm-card">
-      <h3 class="tm-h">Turn into</h3>
-      <div class="tm-seg" role="tablist" aria-label="Category" data-cats></div>
-      <div class="tm-chips" role="group" aria-label="Format" data-fmts></div>
-      <div class="tm-opts" data-opts></div>
-      <p class="tm-about" data-about></p>
+  <div class="tm-cloud">
+    <div class="tm-drop" data-drop>
+      <button type="button" class="tm-drop-hit" data-browse aria-label="Browse files, or drop files or folders here"></button>
+      <span class="tm-drop-icon" set:html={icon("upload", 32)} />
+      <p class="tm-drop-title"><span class="tm-rest">Drop files or folders</span><span class="tm-go">Drop to add</span></p>
+      <p class="tm-drop-sub">or <span class="tm-link">browse files</span><span aria-hidden="true">·</span><button type="button" class="tm-link tm-folder" data-folder>pick a folder</button></p>
+      <input type="file" multiple hidden data-files />
+      <input type="file" multiple hidden webkitdirectory data-dir />
     </div>
+    <p class="tm-private"><Fragment set:html={icon("lock", 16)} />Your files never leave this device</p>
 
-    <div class="tm-card">
-      <div class="tm-files-head">
-        <h3 class="tm-h">Files <span class="tm-muted" data-count></span></h3>
-        <button type="button" class="tm-btn tm-sm tm-ghost" data-add>Add more</button>
-        <button type="button" class="tm-btn tm-sm tm-ghost" data-clear>Clear</button>
+    <div class="tm-work" data-work hidden>
+      <div class="tm-sec">
+        <h3 class="tm-h">Turn into</h3>
+        <div class="tm-seg" role="tablist" aria-label="Category" data-cats></div>
+        <div class="tm-chips" role="group" aria-label="Format" data-fmts></div>
+        <div class="tm-opts" data-opts></div>
+        <p class="tm-about" data-about></p>
       </div>
-      <div class="tm-chips tm-types" role="group" aria-label="Select by type" data-types></div>
-      <ul class="tm-list" data-list></ul>
-    </div>
 
-    <div class="tm-bar" data-bar>
-      <div class="tm-bar-info">
-        <p class="tm-bar-text" aria-live="polite" data-status></p>
-        <div class="tm-progress" data-progress hidden><i></i></div>
+      <div class="tm-sec">
+        <div class="tm-files-head">
+          <h3 class="tm-h">Files <span class="tm-muted" data-count></span></h3>
+          <button type="button" class="tm-btn tm-ghost" data-add>Add more</button>
+          <button type="button" class="tm-btn tm-ghost" data-clear><Fragment set:html={icon("close", 16)} />Clear</button>
+        </div>
+        <div class="tm-chips" role="group" aria-label="Select by type" data-types></div>
+        <ul class="tm-list" data-list></ul>
       </div>
-      <div class="tm-bar-actions">
-        <button type="button" class="tm-btn tm-primary" data-convert><span set:html={icon(I.spark)} />Convert</button>
-        <button type="button" class="tm-btn tm-danger" data-stop hidden><span set:html={icon(I.stop)} />Stop</button>
-        <button type="button" class="tm-btn tm-primary" data-zip hidden><span set:html={icon(I.download)} />Download all</button>
-        <button type="button" class="tm-btn" data-save hidden><span set:html={icon(I.folder)} />Save to folder…</button>
+
+      <div class="tm-bar" data-bar>
+        <div class="tm-bar-info">
+          <p class="tm-bar-text" aria-live="polite" data-status></p>
+          <div class="tm-progress" data-progress hidden><i></i></div>
+        </div>
+        <div class="tm-bar-actions">
+          <button type="button" class="tm-btn tm-primary" data-convert>Convert<Fragment set:html={icon("arrow")} /></button>
+          <button type="button" class="tm-btn tm-danger" data-stop hidden><Fragment set:html={icon("stop")} />Stop</button>
+          <button type="button" class="tm-btn tm-primary" data-zip hidden><Fragment set:html={icon("download")} />Download all</button>
+          <button type="button" class="tm-btn" data-save hidden><Fragment set:html={icon("folder")} />Save to folder…</button>
+        </div>
       </div>
     </div>
   </div>

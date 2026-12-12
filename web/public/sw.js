@@ -1,5 +1,5 @@
 // Bump VERSION to drop old caches. HTML: network first (offline falls back to cache). Hashed assets, ffmpeg and fonts: cache first.
-const VERSION = "transmute-v1";
+const VERSION = "transmute-v2"; // bump whenever @ffmpeg/core or any /ffmpeg/ file changes (cache-first below)
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {

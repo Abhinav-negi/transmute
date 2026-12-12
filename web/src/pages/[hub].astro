@@ -2,14 +2,14 @@
 // The four category hubs: /video-converter, /audio-converter, /image-converter, /pdf-tools.
 import Base from "../layouts/Base.astro";
 import Converter from "../components/Converter.astro";
-import { hubs, targets, pairs, isWeb, categoryById, categoryHref, webAppLd, describe } from "../components/catalog";
+import Icon from "../components/Icon.astro";
+import { hubs, targets, pairs, isWeb, categoryHref, webAppLd, describe } from "../components/catalog";
 
 export function getStaticPaths() {
   return hubs.map((h) => ({ params: { hub: h.slug }, props: { hub: h } }));
 }
 const { hub } = Astro.props as { hub: (typeof hubs)[number] };
 const ids = [hub.category, ...hub.also];
-const main = categoryById(hub.category);
 const inHub = targets.filter((t) => ids.includes(t.category));
 const web = inHub.filter(isWeb);
 const desktopOnly = inHub.filter((t) => !isWeb(t));
@@ -26,9 +26,8 @@ const crumbs = [{ name: "Home", href: "/" }, { name: hub.name, href: path }];
 ---
 <Base title={hub.title} description={description} path={path} breadcrumbs={crumbs} jsonld={webAppLd(`Transmute ${hub.name}`, new URL(path, Astro.site).href, description)}>
   <section class="wrap page-head">
-    <span class="badge" style={`--k:${main.color}`}>{main.label}</span>
-    <h1 style="margin-top:var(--s2)">{hub.h1}</h1>
-    <p>{hub.lede}</p>
+    <h1>{hub.h1}</h1>
+    <p class="lede">{hub.lede}</p>
   </section>
 
   <section class="wrap" aria-label="Converter">
@@ -37,22 +36,19 @@ const crumbs = [{ name: "Home", href: "/" }, { name: hub.name, href: path }];
 
   <section class="wrap section">
     <h2>Formats you can make here</h2>
-    <div class="grid grid-2">
-      {web.map((t) => {
-        const c = categoryById(t.category);
-        return (
-          <div class="card fmt" style={`--k:${c.color}`}>
-            <h3 class="row"><span class="dot"></span>{t.label}</h3>
-            <p class="small muted">{t.about}</p>
-            {t.category === "resolve" && <p class="small"><a href={categoryHref.resolve}>Why Resolve on Linux needs this</a></p>}
-          </div>
-        );
-      })}
-    </div>
+    <dl class="defs">
+      {web.map((t) => (
+        <div>
+          <dt>{t.label}</dt>
+          <dd>{t.about}{t.category === "resolve" && <> <a href={categoryHref.resolve}>Why Resolve on Linux needs this</a></>}</dd>
+        </div>
+      ))}
+    </dl>
     {desktopOnly.length > 0 && (
-      <p class="card tint small" style="margin-top:var(--s3)">
-        In the <a href="/desktop">Linux desktop app</a> only: {desktopOnly.map((t) => `${t.category === "docs" ? "documents to " : ""}${t.label}`).join(", ")}.
-        These need native tools or more memory than a browser tab gets.
+      <p class="note">
+        <Icon name="monitor" size={20} />
+        <span>In the <a href="/desktop">Linux desktop app</a> only: {desktopOnly.map((t) => `${t.category === "docs" ? "documents to " : ""}${t.label}`).join(", ")}.
+        These need native tools or more memory than a browser tab gets.</span>
       </p>
     )}
   </section>
@@ -60,13 +56,13 @@ const crumbs = [{ name: "Home", href: "/" }, { name: hub.name, href: path }];
   {links.length > 0 && (
     <section class="wrap section">
       <h2>Popular conversions</h2>
-      <ul class="links">
-        {links.map((p) => <li><a class="chip" href={p.href}>{p.fromLabel} to {p.toLabel}</a></li>)}
+      <ul class="flow">
+        {links.map((p) => <li><a href={p.href}>{p.fromLabel} to {p.toLabel}</a></li>)}
       </ul>
     </section>
   )}
 </Base>
 
 <style>
-  .fmt h3 { gap: var(--s1); margin-bottom: var(--s1); }
+  .note { margin-top: var(--sp-3); max-width: 72ch; }
 </style>

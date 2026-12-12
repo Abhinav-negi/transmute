@@ -11,8 +11,7 @@ Transmute's own source code is MIT licensed. The web app, at build time and at r
 | pdf-lib | 1.17.1 | MIT | https://github.com/Hopding/pdf-lib |
 | fflate | 0.8.4 | MIT | https://github.com/101arrowz/fflate |
 | Astro, @astrojs/sitemap | 7.5 / 3.7 | MIT | https://github.com/withastro/astro |
-| Josefin Sans (via @fontsource/josefin-sans; also bundled as TTF in `desktop/fonts/`) | 5.3.1 | SIL OFL 1.1 | https://github.com/googlefonts/josefinsans |
-| Notionists illustrations by Zoish (via DiceBear) | 9.4 | CC0 1.0 | https://www.dicebear.com/styles/notionists |
+| Instrument Sans (via @fontsource-variable/instrument-sans; also bundled as TTF in `desktop/fonts/`) | 5.3.1 | SIL OFL 1.1 | https://github.com/Instrument/instrument-sans |
 | @resvg/resvg-js (build-time image rendering only) | 2.6.2 | MPL-2.0 | https://github.com/yisibl/resvg-js |
 
 The ffmpeg.wasm core is served unmodified from `/ffmpeg/` and copied from the npm package at build time; its complete source is available at the link above.

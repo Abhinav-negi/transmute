@@ -1,0 +1,29 @@
+---
+// The one drawn icon set: 24 grid, 1.75 stroke, round caps and joins, currentColor.
+const P = {
+  upload: '<path d="M8 18H7a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17.1 9 4.5 4.5 0 0 1 17 18h-1"/><path d="M12 21v-8.5M9 15.25l3-3 3 3"/>',
+  folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2.25h7.4a2 2 0 0 1 2 2v7.75a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/>',
+  audio: '<path d="M9 17.5V6.25l10.5-2.25v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.75"/><path d="m20.5 15.5-4.5-4.5-8.5 8.5"/>',
+  pdf: '<rect x="4.5" y="7" width="11" height="14" rx="2"/><path d="M8.5 3.5h9a2 2 0 0 1 2 2V17"/><path d="M8 12h4M8 15.5h4"/>',
+  doc: '<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M8.5 12.5h7M8.5 16h5"/>',
+  film: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7.5 4.5v15M16.5 4.5v15M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  minus: '<path d="M6 12h12"/>',
+  plus: '<path d="M12 5.5v13M5.5 12h13"/>',
+  alert: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.75v5"/><path d="M12 16.25v.01"/>',
+  ready: '<circle cx="12" cy="12" r="8.5"/>',
+  blocked: '<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>',
+  download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+  arrow: '<path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M8.5 20h7M12 16.5V20"/>',
+  cloud: '<path d="M7 18.5a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17.1 9.5 4.5 4.5 0 0 1 17 18.5z"/>',
+};
+export type IconName = keyof typeof P;
+interface Props { name: IconName; size?: number; label?: string; class?: string }
+const { name, size = 24, label, class: cls } = Astro.props;
+---
+<svg class:list={["icon", cls]} viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"} set:html={P[name]} />

@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Transmute: drop files in, pick what they should become."""
 import ctypes
+import functools
 import glob
 import json
 import os
@@ -20,18 +21,21 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango
 
 import engine
 
 SETTINGS = os.path.join(GLib.get_user_config_dir(), "transmute", "settings.json")
 BADGE = {"ready": "Ready", "converting": "Converting", "done": "Done", "skipped": "Skipped",
          "failed": "Failed", "unsupported": "Can't convert"}
+# each state's drawn mark and its colour (docs/design-direction.md, "States"); converting shows the fringe bar instead
+MARK = {"ready": "#526173", "done": "#0B7458", "skipped": "#526173", "failed": "#BE2F64", "unsupported": "#9A5B00"}
 fmt_size = GLib.format_size
 
 
 def register_fonts():
-    """Josefin Sans from ./fonts, for this process only. Silently falls back to the system font.
+    """Instrument Sans from ./fonts, for this process only. Silently falls back to the system font.
     TTF, not WOFF2: fontconfig accepts WOFF2 but Pango/HarfBuzz then drops it from the font map."""
     try:
         fc = ctypes.CDLL("libfontconfig.so.1")
@@ -97,8 +101,8 @@ def button(label, callback, *css, tooltip=None):
     return b
 
 
-def chip(label, group=None, css="chip", child=None, tooltip=None):
-    b = Gtk.ToggleButton(css_classes=[css], tooltip_text=tooltip)
+def chip(label, group=None, css=("chip", "opt"), child=None, tooltip=None):
+    b = Gtk.ToggleButton(css_classes=list(css), tooltip_text=tooltip)
     if child:
         b.set_child(child)
     else:
@@ -119,6 +123,22 @@ def clear_box(box):
         box.remove(child)
 
 
+@functools.lru_cache(maxsize=None)  # rows share textures, so a folder of thousands decodes each mark once
+def texture(name, color, size):
+    """A drawn stroke icon from art/icons, tinted by swapping currentColor (GTK's symbolic recolouring fills strokes)."""
+    with open(os.path.join(HERE, "art", "icons", f"{name}.svg"), "rb") as f:
+        svg = f.read().replace(b"currentColor", color.encode())
+    loader = GdkPixbuf.PixbufLoader()
+    loader.set_size(size * 2, size * 2)  # 2x, so it stays crisp on HiDPI
+    loader.write(svg)
+    loader.close()
+    return Gdk.Texture.new_for_pixbuf(loader.get_pixbuf())
+
+
+def icon(name, color="#1E2A38", size=20):
+    return Gtk.Image(paintable=texture(name, color, size), pixel_size=size, accessible_role=Gtk.AccessibleRole.PRESENTATION)
+
+
 def short(t):
     """What a target makes, in a word: MP3, PDF, PNG…"""
     return t["ext"][1:].upper() if t["engine"] == "pdf" else t["label"]
@@ -126,8 +146,9 @@ def short(t):
 
 class Badge(Gtk.Box):
     def __init__(self):
-        super().__init__(spacing=6, valign=Gtk.Align.CENTER, css_classes=["badge"])
-        self.append(Gtk.Box(css_classes=["bdot"], valign=Gtk.Align.CENTER))
+        super().__init__(spacing=8, valign=Gtk.Align.CENTER, css_classes=["badge"])
+        self.mark = icon("ready", MARK["ready"], 16)
+        self.append(self.mark)
         self.label = Gtk.Label()
         self.append(self.label)
         self.set_state("ready")
@@ -135,6 +156,9 @@ class Badge(Gtk.Box):
     def set_state(self, state, text=None, tooltip=None):
         self.state = state
         self.set_css_classes(["badge", state])
+        self.mark.set_visible(state in MARK)
+        if state in MARK:
+            self.mark.set_from_paintable(texture(state, MARK[state], 16))
         self.label.set_label(text or BADGE[state])
         self.set_tooltip_text(tooltip)
 
@@ -156,8 +180,8 @@ class Window(Adw.ApplicationWindow):
 
         # header: brand + add / clear
         header = Adw.HeaderBar(show_title=False)
-        brand = Gtk.Box(spacing=10, margin_start=8)
-        brand.append(Gtk.Image(file=os.path.join(HERE, "art", "mark.svg"), pixel_size=28, accessible_role=Gtk.AccessibleRole.PRESENTATION))
+        brand = Gtk.Box(spacing=8, margin_start=8)
+        brand.append(Gtk.Image(file=os.path.join(HERE, "art", "mark.svg"), pixel_size=32, accessible_role=Gtk.AccessibleRole.PRESENTATION))
         brand.append(Gtk.Label(label="Transmute", css_classes=["brand"]))
         header.pack_start(brand)
         self.add_files_btn = button("Add Files", self.pick_files, tooltip="Add files to convert")
@@ -187,23 +211,18 @@ class Window(Adw.ApplicationWindow):
 
     def build_empty(self):
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, css_classes=["drop"])
-        art = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
-        for n in (1, 2, 3):
-            pic = Gtk.Picture.new_for_filename(os.path.join(HERE, "art", f"empty-{n}.svg"))
-            pic.set_size_request(112, 112)
-            pic.set_can_shrink(True)
-            pic.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
-            art.append(pic)
-        card.append(art)
+        card.append(icon("upload", size=64))
         card.append(Gtk.Label(label="Drop anything here", css_classes=["h1"], margin_top=8))
         card.append(Gtk.Label(label="Video, audio, images, PDFs and documents. Pick what it should become.",
                               css_classes=["muted"], wrap=True, justify=Gtk.Justification.CENTER))
-        buttons = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=8)
+        buttons = Gtk.Box(spacing=16, halign=Gtk.Align.CENTER, margin_top=16)
         buttons.append(button("Add Files", self.pick_files, "primary", "big", tooltip="Add files to convert"))
         buttons.append(button("Add Folder", self.pick_folder, "big", tooltip="Add a whole folder, subfolders included"))
         card.append(buttons)
-        return Adw.Clamp(maximum_size=720, child=card, valign=Gtk.Align.CENTER, margin_start=24, margin_end=24,
-                         margin_top=24, margin_bottom=24)
+        page = Gtk.Box(css_classes=["emptypage"])  # carries the static cloud wash
+        page.append(Adw.Clamp(maximum_size=720, child=card, valign=Gtk.Align.CENTER, hexpand=True, margin_start=32,
+                              margin_end=32, margin_top=32, margin_bottom=32))
+        return page
 
     def build_scan(self):
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
@@ -218,14 +237,13 @@ class Window(Adw.ApplicationWindow):
         card.append(Gtk.Label(label="Turn into", xalign=0, css_classes=["h3"]))
 
         cats = [c for c in engine.CATALOG["categories"] if any(t["category"] == c["id"] for t in self.targets)]
-        load_css("".join(f".dot.cat-{c['id']} {{ background: {c['color']}; }}\n" for c in cats))
         seg = Gtk.Box(spacing=4, css_classes=["segmented"], halign=Gtk.Align.START)
         self.cat_buttons, first = {}, None
         for c in cats:
             inner = Gtk.Box(spacing=8)
-            inner.append(Gtk.Box(css_classes=["dot", f"cat-{c['id']}"], valign=Gtk.Align.CENTER))
+            inner.append(icon(c["id"]))
             inner.append(Gtk.Label(label=c["label"]))
-            b = chip(None, first, "seg", inner, c["blurb"])
+            b = chip(None, first, ("seg",), inner, c["blurb"])
             b.update_property([Gtk.AccessibleProperty.LABEL], [c["label"]])
             b.connect("toggled", self.on_category, c["id"])
             seg.append(b)
@@ -239,8 +257,8 @@ class Window(Adw.ApplicationWindow):
 
         self.option_rows, self.option_chips = {}, {}
         for key, title in (("quality", "Quality"), ("size", "Size")):
-            row = Gtk.Box(spacing=12)
-            row.append(Gtk.Label(label=title.upper(), css_classes=["eyebrow"], width_chars=8, xalign=0))
+            row = Gtk.Box(spacing=8)
+            row.append(Gtk.Label(label=title, css_classes=["field"], width_chars=8, xalign=0))
             group = None
             for o in engine.CATALOG["options"][key]:
                 b = chip(o["label"], group, tooltip=f"{title}: {o['label']}")
@@ -260,7 +278,7 @@ class Window(Adw.ApplicationWindow):
         files = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, css_classes=["card"])
         head = Gtk.Box(spacing=8)
         head.append(Gtk.Label(label="Files", xalign=0, css_classes=["h3"]))
-        self.count_label = Gtk.Label(xalign=0, hexpand=True, css_classes=["muted", "small"])
+        self.count_label = Gtk.Label(xalign=0, hexpand=True, css_classes=["muted", "small", "num"])
         head.append(self.count_label)
         files.append(head)
         self.types_box = flow()
@@ -274,14 +292,14 @@ class Window(Adw.ApplicationWindow):
         content.append(files)
 
         self.folder_btn = button("", self.pick_output)
-        self.space_label = Gtk.Label(hexpand=True, xalign=0, ellipsize=Pango.EllipsizeMode.END, css_classes=["muted"])
+        self.space_label = Gtk.Label(hexpand=True, xalign=0, ellipsize=Pango.EllipsizeMode.END, css_classes=["muted", "num"])
         self.stop_btn = button("Stop", self.stop, "danger", "big", tooltip="Stop after cancelling the current file")
         self.convert_btn = button("Convert", self.convert, "primary", "big", tooltip="Convert the ticked files")
         self.overall = Gtk.ProgressBar(show_text=True, visible=False, css_classes=["pill"])
-        controls = Gtk.Box(spacing=12)
+        controls = Gtk.Box(spacing=16)
         for w in (self.folder_btn, self.space_label, self.stop_btn, self.convert_btn):
             controls.append(w)
-        bottom = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, css_classes=["savebar"])
+        bottom = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, css_classes=["savebar"])
         bottom.append(Adw.Clamp(maximum_size=1000, child=controls))
         bottom.append(Adw.Clamp(maximum_size=1000, child=self.overall))
         page = Adw.ToolbarView(content=Gtk.ScrolledWindow(vexpand=True, child=Adw.Clamp(maximum_size=1000, child=content)))
@@ -380,7 +398,7 @@ class Window(Adw.ApplicationWindow):
         clear_box(self.format_box)
         group = None
         for t in (x for x in self.targets if x["category"] == cid):
-            b = chip(t["label"], group, tooltip=t["about"])
+            b = chip(t["label"], group, ("chip", "fmt"), tooltip=t["about"])
             b.set_active(t["id"] == self.settings["target"])
             b.connect("toggled", self.on_format, t["id"])
             self.format_box.append(b)
@@ -702,7 +720,7 @@ class App(Adw.Application):
         Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)  # the design is light-only
         load_css(path=os.path.join(HERE, "style.css"))
         if (Gtk.get_major_version(), Gtk.get_minor_version()) >= (4, 16):  # libadwaita 1.6+ styles with --vars
-            load_css(":root { --accent-bg-color: #4F46E5; --accent-color: #4F46E5; --accent-fg-color: #FFFFFF; }")
+            load_css(":root { --accent-bg-color: #5B47E0; --accent-color: #5B47E0; --accent-fg-color: #FFFFFF; }")
 
     def window(self):
         win = self.get_active_window()

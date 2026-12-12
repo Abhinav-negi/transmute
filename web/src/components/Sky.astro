@@ -1,0 +1,61 @@
+---
+// Background motion: big soft clouds drifting behind the top of the page. Pure SVG + CSS, zero JS.
+// One <svg> per cloud, moved as a whole, so the blur is rasterised once and only translated.
+const lobes = {
+  a: [[210, 205, 105], [335, 150, 128], [480, 168, 112], [610, 212, 88]],
+  b: [[170, 190, 90], [290, 140, 115], [420, 170, 95]],
+  c: [[150, 200, 80], [260, 160, 100], [380, 185, 85], [470, 215, 60]],
+  d: [[180, 195, 95], [305, 150, 118], [440, 180, 96]],
+};
+const shape = (k: keyof typeof lobes) =>
+  lobes[k].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("") +
+  `<rect x="${lobes[k][0][0] - 40}" y="200" width="${lobes[k].at(-1)![0] - lobes[k][0][0] + 80}" height="70" rx="35"/>`;
+const cloud = (k: keyof typeof lobes, fringe = false) => `
+<defs><filter id="sky-${k}" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>${
+  fringe ? `<linearGradient id="sky-${k}-f" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#6FD9BC"/><stop offset=".55" stop-color="#F29BBB"/><stop offset="1" stop-color="#7B6CF0"/></linearGradient>` : ""
+}</defs>
+<g filter="url(#sky-${k})">
+  <g fill="#DCE5EF" transform="translate(6 32)">${shape(k)}</g>
+  ${fringe ? `<ellipse cx="520" cy="205" rx="70" ry="95" fill="url(#sky-${k}-f)" opacity=".22"/>` : ""}
+  <g fill="#FFFFFF">${shape(k)}</g>
+</g>`;
+---
+<div class="sky" aria-hidden="true">
+  <svg class="c1" viewBox="0 0 800 340" set:html={cloud("a")} />
+  <svg class="c2" viewBox="0 0 600 320" set:html={cloud("b")} />
+  <svg class="c3" viewBox="0 0 600 320" set:html={cloud("c")} />
+  <svg class="c4" viewBox="0 0 640 320" set:html={cloud("d", true)} />
+</div>
+
+<style>
+  .sky {
+    position: absolute; top: 0; left: 0; right: 0; height: 960px; z-index: -1;
+    overflow: clip; pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 45%, transparent 95%);
+    mask-image: linear-gradient(#000 45%, transparent 95%);
+  }
+  .sky svg {
+    position: absolute; height: auto; max-width: none; overflow: visible;
+    will-change: transform;
+    animation: drift var(--d) ease-in-out infinite alternate;
+  }
+  /* alternate: one full cycle is twice --d, so 120-240s per cycle */
+  .c1 { width: 64%; min-width: 560px; top: -96px; left: -16%; --d: 90s; --x: 8vw; }
+  .c2 { width: 44%; min-width: 400px; top: 64px; right: -14%; --d: 75s; --x: -7vw; }
+  .c3 { width: 38%; min-width: 340px; top: 440px; left: -8%; --d: 110s; --x: 6vw; }
+  .c4 { width: 42%; min-width: 360px; top: 380px; right: -6%; --d: 64s; --x: -9vw; }
+  @keyframes drift {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(var(--x), 0, 0); }
+  }
+  @media (max-width: 720px) {
+    .sky { height: 720px; }
+    .c1 { top: -120px; left: -40%; }
+    .c2 { top: 96px; right: -50%; }
+    .c3 { top: 420px; left: -45%; }
+    .c4 { top: 300px; right: -55%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sky svg { animation: none; will-change: auto; }
+  }
+</style>

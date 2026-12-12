@@ -1,11 +1,9 @@
 ---
-import "@fontsource/josefin-sans/latin-400.css";
-import "@fontsource/josefin-sans/latin-600.css";
-import "@fontsource/josefin-sans/latin-700.css";
-import font400 from "@fontsource/josefin-sans/files/josefin-sans-latin-400-normal.woff2?url";
+import fontUrl from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import "../styles/tokens.css";
 import "../styles/global.css";
 import { github, categoryHref } from "../components/catalog";
+import Sky from "../components/Sky.astro";
 
 interface Crumb { name: string; href: string }
 interface Props { title: string; description: string; path: string; breadcrumbs?: Crumb[]; jsonld?: object | object[]; image?: string; noindex?: boolean }
@@ -43,8 +41,8 @@ const nav = [
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#4F46E5" />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#F3F7FB" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -57,7 +55,7 @@ const nav = [
     <meta property="og:image" content={abs(image)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Transmute: turn any file into the file you need." />
+    <meta property="og:image:alt" content="Transmute: change any file into the one you need." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -68,11 +66,12 @@ const nav = [
     )}
   </head>
   <body>
+    <Sky />
     <header class="top">
       <div class="wrap">
-        <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Transmute</a>
+        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="24" height="24" />Transmute</a>
         <nav aria-label="Main">
-          {nav.map((n) => <a href={n.href} aria-current={n.href === path ? "page" : undefined}>{n.name}</a>)}
+          {nav.map((n) => <a href={n.href} aria-current={n.href === path ? "page" : breadcrumbs?.some((c) => c.href === n.href) ? "true" : undefined}>{n.name}</a>)}
         </nav>
       </div>
     </header>
@@ -91,8 +90,8 @@ const nav = [
     <footer class="foot">
       <div class="wrap">
         <div class="cols">
-          <div class="stack">
-            <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Transmute</a>
+          <div class="about stack">
+            <a class="brand" href="/"><img src="/favicon.svg" alt="" width="24" height="24" />Transmute</a>
             <p class="small muted">Free, private file conversion. Everything runs on your device.</p>
             <p class="small">Made by Abhinav Negi · MIT licensed · <a href={github}>GitHub</a></p>
           </div>
@@ -109,11 +108,10 @@ const nav = [
             <li><a href={github}>Source code</a></li>
           </ul>
         </div>
-        <p class="credits tiny muted">
-          Illustrations: <a href="https://www.dicebear.com/styles/notionists/">Notionists</a> by Zoish (CC0).
+        <p class="credits tiny">
           Powered by <a href="https://github.com/ffmpegwasm/ffmpeg.wasm">ffmpeg.wasm</a> (GPL-2.0),
           <a href="https://mozilla.github.io/pdf.js/">pdf.js</a>, <a href="https://pdf-lib.js.org/">pdf-lib</a> and
-          <a href="https://github.com/hoppergee/heic-to">heic-to</a> (LGPL-3.0). Font: Josefin Sans (OFL).
+          <a href="https://github.com/hoppergee/heic-to">heic-to</a> (LGPL-3.0). Font: Instrument Sans (OFL).
         </p>
       </div>
     </footer>

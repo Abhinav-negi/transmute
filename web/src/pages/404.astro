@@ -1,16 +1,18 @@
 ---
 import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
 const description = "This page doesn't exist. It may have moved, or the link has a typo. Head back to Transmute to convert video, audio, images and PDFs privately.";
 ---
 <Base title="Page not found | Transmute" description={description} path="/404" noindex>
   <section class="wrap lost">
-    <img src="/art/lost.svg" alt="" width="140" height="140" />
-    <h1>This page wandered off.</h1>
-    <p class="muted">It may have moved, or the link has a typo.</p>
+    <Icon name="cloud" size={64} />
+    <h1>This page drifted off.</h1>
+    <p class="lede">It may have moved, or the link has a typo.</p>
     <p class="row"><a class="btn primary" href="/">Go to the converter</a><a class="btn ghost" href="/video-converter">Browse tools</a></p>
   </section>
 </Base>
 <style>
-  .lost { text-align: center; padding: var(--s8) var(--s2); display: grid; justify-items: center; gap: var(--s2); }
-  .lost img { width: 140px; height: 140px; }
+  .lost { display: grid; justify-items: center; gap: var(--sp-3); padding-block: var(--sp-12); text-align: center; }
+  .lost .icon { color: var(--ink-2); stroke-width: .75; } /* keeps a ~2px line at 64px */
+  .lost .row { justify-content: center; }
 </style>

@@ -32,9 +32,8 @@ const crumbs = [{ name: "Home", href: "/" }, { name: "Resolve on Linux", href: p
 <Base title={title.length <= 60 ? title : shortTitle} description={description} path={path} breadcrumbs={crumbs} jsonld={article}>
   <article class="wrap">
     <header class="page-head">
-      <span class="badge" style="--k:#4F46E5">Guide</span>
-      <h1 style="margin-top:var(--s2)">DaVinci Resolve on Linux: no audio, or media offline? Here's why and the fix.</h1>
-      <p>Your phone clip plays fine everywhere else, but in Resolve it's silent, or shows up as "Media offline". It isn't your file and it isn't your setup.</p>
+      <h1>DaVinci Resolve on Linux: no audio, or media offline? Here's why and the fix.</h1>
+      <p class="lede">Your phone clip plays fine everywhere else, but in Resolve it's silent, or shows up as "Media offline". It isn't your file and it isn't your setup.</p>
     </header>
 
     <div class="prose">
@@ -101,6 +100,6 @@ const crumbs = [{ name: "Home", href: "/" }, { name: "Resolve on Linux", href: p
 </Base>
 
 <style>
-  .tool { margin: var(--s4) 0; }
+  .tool { margin: var(--sp-6) 0; }
   .prose pre { max-width: 100%; }
 </style>

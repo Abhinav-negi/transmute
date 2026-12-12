@@ -1,120 +1,160 @@
-/* Transmute: the "Digital Campus" student palette. GTK >= 4.10 CSS: named colours, no var()/color-mix(). */
-@define-color primary #4F46E5;
-@define-color secondary #7C3AED;
-@define-color orange #F97316;
-@define-color bg #F7F7FF;
-@define-color surface #FFFFFF;
-@define-color text #18181B;
-@define-color muted #71717A;
-@define-color success #10B981;
-@define-color danger #DC2626;
-@define-color tint #EEF0FF;
-@define-color line rgba(15, 23, 42, 0.08);
+/* Transmute: "Cloud edge" (docs/design-direction.md). GTK >= 4.10 CSS: named colours, no var(), no conic-gradient.
+   Colour means "transformation is happening here": the fringe sits only on the drop cloud, the active format chip
+   and progress fills. Everything else is slate on cloud-white. Spacing and radii stay on the 8-pt grid. */
+@define-color sky #F3F7FB;
+@define-color cloud #FFFFFF;
+@define-color haze #E7EEF5;
+@define-color ink #1E2A38;
+@define-color ink2 #526173;
+@define-color act #5B47E0;
+@define-color act_soft #EEEBFD;
+@define-color mint #6FD9BC;
+@define-color rose #F29BBB;
+@define-color violet #7B6CF0;
+@define-color ok #0B7458;
+@define-color ok_soft #E6F7F1;
+@define-color bad #BE2F64;
+@define-color bad_soft #FCEAF1;
+@define-color warn #9A5B00;
 
 /* libadwaita 1.5 reads these names; 1.6+ gets the same values as --vars from app.py */
-@define-color accent_bg_color @primary;
-@define-color accent_color @primary;
+@define-color accent_bg_color @act;
+@define-color accent_color @act;
 @define-color accent_fg_color #FFFFFF;
-@define-color window_bg_color @bg;
-@define-color window_fg_color @text;
-@define-color view_bg_color @surface;
-@define-color headerbar_bg_color @bg;
-@define-color headerbar_fg_color @text;
+@define-color window_bg_color @sky;
+@define-color window_fg_color @ink;
+@define-color view_bg_color @cloud;
+@define-color headerbar_bg_color @cloud;
+@define-color headerbar_fg_color @ink;
 
 window.transmute {
-  font-family: "Josefin Sans", "Cantarell", sans-serif;
+  font-family: "Instrument Sans", "Cantarell", sans-serif;
   font-size: 15px;
-  background: @bg;
-  color: @text;
+  color: @ink;
+  background-color: @sky;
+  background-image: linear-gradient(@sky, #FFFFFF);
 }
+
+/* the 500 and 600 faces register as their own families, so each weight names its family */
+.h1, .h3 {
+  font-family: "Instrument Sans Medium", "Instrument Sans", "Cantarell", sans-serif;
+  font-weight: 500;
+}
+button, .field, .badge, row .title, toast, .heading, .title, .title-1, .title-2, .title-3, .title-4, .brand {
+  font-family: "Instrument Sans SemiBold", "Instrument Sans", "Cantarell", sans-serif;
+  font-weight: 600;
+}
+row .subtitle { font-family: "Instrument Sans", "Cantarell", sans-serif; font-weight: 400; }
 
 window.transmute headerbar {
-  background: @bg;
-  box-shadow: none;
-  border-bottom: 1px solid @line;
-  min-height: 56px;
+  background: @cloud;
+  box-shadow: 0 1px 0 @haze;
+  min-height: 64px;
+  padding: 0 8px;
 }
 
-.brand { font-size: 18px; font-weight: 700; }
-.h1 { font-size: 28px; font-weight: 700; }
-.h3 { font-size: 17px; font-weight: 600; }
-.muted { color: @muted; }
+.brand { font-size: 20px; letter-spacing: -0.2px; }
+.h1 { font-size: 32px; letter-spacing: -1px; }
+.h3 { font-size: 20px; letter-spacing: -0.6px; }
+.field { font-size: 13px; color: @ink2; }
+.muted { color: @ink2; }
 .small { font-size: 13px; }
-.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 1px; color: @muted; }
+.num, row .subtitle { font-feature-settings: "tnum"; }
 
-/* buttons: pills, 40px min height, hairline border */
+/* buttons: 48px targets, radius 16 */
 button.btn {
-  border-radius: 999px;
-  min-height: 36px;
-  padding: 0 16px;
-  font-weight: 600;
-  background: @surface;
-  color: @text;
-  border: 1px solid @line;
-  box-shadow: none;
-}
-button.btn:hover { background: @tint; }
-button.btn:active { background: shade(@tint, 0.96); }
-button.btn.primary { background: @primary; color: #FFFFFF; border-color: @primary; }
-button.btn.primary:hover { background: shade(@primary, 1.1); }
-button.btn.danger { color: @danger; }
-button.btn:disabled { opacity: 0.45; }
-button.btn.big { min-height: 44px; padding: 0 24px; }
-button:focus-visible { outline: 2px solid @primary; outline-offset: 2px; }
-
-/* cards */
-.card {
-  background: @surface;
-  border: 1px solid @line;
   border-radius: 16px;
-  padding: 24px;
+  min-height: 48px;
+  padding: 0 16px;
+  background: @cloud;
+  color: @ink;
+  border: none;
+  box-shadow: inset 0 0 0 1px @haze;
+  transition: background-color 160ms cubic-bezier(.16, 1, .3, 1), box-shadow 160ms cubic-bezier(.16, 1, .3, 1);
 }
+button.btn:hover { background: @sky; }
+button.btn:active { background: @haze; }
+button.btn.primary { background: @act; color: #FFFFFF; box-shadow: 0 1px 2px rgba(30, 42, 56, .08); }
+button.btn.primary:hover { background: shade(@act, 1.08); }
+button.btn.primary:active { background: shade(@act, 0.92); }
+button.btn.danger { color: @bad; }
+button.btn:disabled { opacity: 0.45; }
+button.btn.big { padding: 0 24px; }
+headerbar button.btn { box-shadow: none; background: transparent; }
+headerbar button.btn:hover { background: @sky; }
+button:focus-visible, checkbutton:focus-visible check { outline: 2px solid @act; outline-offset: 3px; }
 
-.drop {
-  background: @surface;
-  border: 2px dashed alpha(@primary, 0.35);
+/* cards: cloud surfaces, separated by the one cloud shadow and space */
+.card {
+  background: @cloud;
   border-radius: 24px;
-  padding: 48px 32px;
+  padding: 24px;
+  box-shadow: 0 1px 2px rgba(30, 42, 56, .04), 0 12px 32px -8px rgba(30, 42, 56, .10);
 }
 
-/* segmented control: tint pill track, active white pill */
+/* empty state: a static cloud wash behind the drop cloud, no motion */
+.emptypage {
+  background-image: radial-gradient(ellipse at 50% 45%, #FFFFFF, alpha(#FFFFFF, 0) 60%);
+}
+
+/* the fringe rim: a 2px transparent border shows the gradient layer clipped to the border box */
+.drop, button.chip.fmt:checked {
+  border: 2px solid transparent;
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+.drop {
+  border-radius: 32px;
+  padding: 48px 32px;
+  background-image: linear-gradient(@cloud, @cloud), linear-gradient(90deg, @mint, @rose, @violet, @mint);
+  box-shadow: 0 1px 2px rgba(30, 42, 56, .04), 0 12px 32px -8px rgba(30, 42, 56, .10);
+}
+.drop image { color: @ink; }
+
+/* segmented control: haze track, white active segment */
 .segmented {
-  background: @tint;
-  border-radius: 999px;
+  background: @haze;
+  border-radius: 12px;
   padding: 4px;
 }
 .segmented button.seg {
-  border-radius: 999px;
-  padding: 6px 16px;
-  min-height: 28px;
+  border-radius: 8px;
+  padding: 0 16px;
+  min-height: 40px;
   background: transparent;
   box-shadow: none;
   border: none;
-  color: @muted;
-  font-weight: 600;
+  color: @ink2;
+  transition: background-color 160ms cubic-bezier(.16, 1, .3, 1), color 160ms cubic-bezier(.16, 1, .3, 1);
 }
-.segmented button.seg:hover { color: @text; }
+.segmented button.seg image { opacity: 0.75; }
+.segmented button.seg:hover { color: @ink; }
 .segmented button.seg:checked {
-  background: @surface;
-  color: @text;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.06);
+  background: @cloud;
+  color: @ink;
+  box-shadow: 0 1px 2px rgba(30, 42, 56, .06), 0 4px 8px -4px rgba(30, 42, 56, .10);
 }
+.segmented button.seg:checked image { opacity: 1; }
 
-.dot { min-width: 8px; min-height: 8px; border-radius: 999px; background: @muted; }
-
-/* chips: tint pill, active filled primary */
+/* chips: radius 8, a 2px transparent border so the fringe rim never shifts the layout */
 button.chip {
-  border-radius: 999px;
-  min-height: 28px;
-  padding: 2px 14px;
-  background: @tint;
-  color: @text;
-  border: none;
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 2px solid transparent;
   box-shadow: none;
-  font-weight: 500;
+  transition: background-color 160ms cubic-bezier(.16, 1, .3, 1), color 160ms cubic-bezier(.16, 1, .3, 1);
 }
-button.chip:hover { background: shade(@tint, 0.95); }
-button.chip:checked { background: @primary; color: #FFFFFF; }
+button.chip.fmt { background-color: @haze; color: @ink; }
+button.chip.fmt:hover { background-color: shade(@haze, 0.97); }
+button.chip.fmt:checked {
+  color: @act;
+  background-image: linear-gradient(@act_soft, @act_soft), linear-gradient(90deg, @mint, @rose, @violet, @mint);
+}
+/* option and type chips are quieter: no fill until chosen, then a haze fill */
+button.chip.opt { background: transparent; color: @ink2; }
+button.chip.opt:hover { color: @ink; background: @sky; }
+button.chip.opt:checked { background: @cloud; color: @ink; box-shadow: inset 0 0 0 1px shade(@haze, 0.94); }
 button.chip:disabled { opacity: 0.45; }
 
 flowbox.chips flowboxchild { padding: 0; background: none; }
@@ -122,45 +162,41 @@ flowbox.chips flowboxchild { padding: 0; background: none; }
 /* file rows */
 list.rows { background: transparent; }
 list.rows > row {
-  border-bottom: 1px solid @line;
+  border-radius: 16px;
   background: transparent;
-  padding: 4px 0;
+  padding: 0 8px;
+  min-height: 64px;
 }
-list.rows > row:last-child { border-bottom: none; }
-list.rows > row:disabled { opacity: 0.55; }
-list.rows checkbutton check:checked { background: @primary; color: #FFFFFF; }
+list.rows > row:hover { background: @sky; }
+/* greyed, not faded: the can't-convert mark keeps its contrast */
+list.rows > row:disabled { opacity: 1; }
+list.rows > row:disabled .title { color: @ink2; }
+list.rows > row:disabled label, list.rows > row:disabled .badge image { opacity: 1; filter: none; -gtk-icon-filter: none; }
+list.rows row .title { font-size: 15px; color: @ink; }
+list.rows row .subtitle { font-size: 13px; color: @ink2; opacity: 1; }
+list.rows checkbutton check:checked { background: @act; color: #FFFFFF; }
 
-/* status badge: dot + word, colour never the only signal */
-.badge { border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; background: alpha(@muted, 0.12); color: @muted; }
-.badge .bdot { min-width: 8px; min-height: 8px; border-radius: 999px; background: currentColor; }
-.badge.converting { background: alpha(@primary, 0.12); color: @primary; }
-.badge.done { background: alpha(@success, 0.14); color: #047857; }
-.badge.failed { background: alpha(@danger, 0.12); color: @danger; }
-.badge.unsupported { background: transparent; color: alpha(@muted, 0.8); }
+/* status badge: drawn mark + word, colour never the only signal */
+.badge { font-size: 13px; color: @ink2; padding: 0 8px; }
+.badge.done { color: @ok; }
+.badge.failed { color: @bad; }
+.badge.unsupported { color: @warn; }
 
-/* progress bars: 8px pills */
-progressbar.pill trough { min-height: 8px; border-radius: 999px; background: @tint; }
-progressbar.pill progress { min-height: 8px; border-radius: 999px; background: @primary; }
-progressbar.pill > text { color: @muted; font-size: 13px; }
-progressbar.thin trough, progressbar.thin progress { min-height: 6px; border-radius: 999px; }
-progressbar.thin trough { background: @tint; }
-progressbar.thin progress { background: @primary; }
+/* progress: haze track, fringe fill */
+progressbar trough { min-height: 8px; border-radius: 999px; background: @haze; border: none; }
+progressbar progress {
+  min-height: 8px;
+  border-radius: 999px;
+  border: none;
+  background-color: @violet;
+  background-image: linear-gradient(90deg, @mint, @rose, @violet, @mint);
+}
+progressbar.thin trough, progressbar.thin progress { min-height: 4px; }
+progressbar.pill > text { color: @ink2; font-size: 13px; font-feature-settings: "tnum"; margin-bottom: 8px; }
 
-/* sticky bottom save bar */
+/* bottom bar */
 .savebar {
-  background: @surface;
-  border-top: 1px solid @line;
-  box-shadow: 0 -1px 2px rgba(15, 23, 42, 0.04), 0 -8px 24px rgba(15, 23, 42, 0.05);
+  background: @cloud;
+  box-shadow: 0 -1px 0 @haze, 0 -12px 32px -8px rgba(30, 42, 56, .08);
   padding: 16px 24px;
 }
-
-toast { font-family: "Josefin Sans", sans-serif; }
-
-/* the 600 face registers as its own family */
-.h3, .eyebrow, button.btn, .segmented button.seg, .badge {
-  font-family: "Josefin Sans SemiBold", "Josefin Sans", "Cantarell", sans-serif;
-}
-
-/* Josefin Sans sits high in its line box; nudge labels to look centred */
-button.btn label, button.chip label, button.seg label, .badge label { margin-top: 2px; }
-progressbar.pill > text { margin-bottom: 4px; }

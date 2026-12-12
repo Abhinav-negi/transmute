@@ -2,7 +2,8 @@
 import Base from "../layouts/Base.astro";
 import Converter from "../components/Converter.astro";
 import Faq from "../components/Faq.astro";
-import { categories, categoryHref, pairs, webAppLd, describe, github } from "../components/catalog";
+import Icon, { type IconName } from "../components/Icon.astro";
+import { categories, categoryHref, pairs, targets, isWeb, webAppLd, describe, github } from "../components/catalog";
 
 const title = "Transmute: free, private file converter in your browser";
 const description = describe(
@@ -11,6 +12,17 @@ const description = describe(
   "No sign-up, no watermark.",
   "No sign-up."
 );
+
+// The "what it converts" band: everyday kinds first, specialist ones after.
+const order = ["video", "audio", "image", "pdf", "resolve", "docs"];
+const iconFor: Record<string, IconName> = { video: "video", audio: "audio", image: "image", pdf: "pdf", resolve: "film", docs: "doc" };
+const kinds = [...categories]
+  .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+  .map((c) => {
+    const all = targets.filter((t) => t.category === c.id);
+    const desktopOnly = !all.some(isWeb);
+    return { ...c, desktopOnly, formats: (desktopOnly ? all : all.filter(isWeb)).map((t) => t.label).join(", ") };
+  });
 
 // A few popular links per category, in catalog order.
 const popular = categories.flatMap((c) => pairs.filter((p) => p.category.id === c.id).slice(0, 4));
@@ -22,99 +34,146 @@ const faq = [
   { q: "Does it work on my phone?", a: "Yes, on recent iPhone and Android browsers. Images, audio and PDFs work well; long videos can run out of memory on phones." },
   { q: "Can I convert Word or Excel documents?", a: "Not in the browser. Documents need LibreOffice, so they're handled by the <a href=\"/desktop\">Linux desktop app</a>." },
 ];
-const cast = [1, 2, 3, 4, 5, 6];
+const promises = [
+  ["No uploads.", "Your files never leave your device."],
+  ["No accounts.", "Nothing to sign up for."],
+  ["No tracking.", "No cookies, no analytics."],
+  ["Installable.", "Add it to your home screen like an app."],
+];
 ---
 <Base title={title} description={description} path="/" jsonld={webAppLd("Transmute", Astro.site!.href, description)}>
   <section class="hero wrap">
-    <div class="cast" aria-hidden="true">
-      {cast.map((n) => <img src={`/art/cast-${n}.svg`} alt="" width="72" height="72" />)}
+    <h1 class="display">Change any file into the one you need.</h1>
+    <p class="lede">Video, audio, images and PDFs, converted right here in your browser. Free, and nothing is uploaded.</p>
+    <div class="tool"><Converter /></div>
+  </section>
+
+  <section class="wrap section band" aria-labelledby="converts">
+    <div class="band-head">
+      <h2 id="converts">What it converts</h2>
+      <p class="muted">Pick a kind of file to see every format, or just drop your file above and choose.</p>
     </div>
-    <h1>Turn any file into the file <span class="hl">you need.</span></h1>
-    <p class="sub">Video, audio, images and PDFs, converted right here in your browser. Free, and nothing is uploaded.</p>
-  </section>
-
-  <section class="wrap tool" aria-label="Converter">
-    <Converter />
-  </section>
-
-  <section class="wrap section">
-    <p class="eyebrow">What can it do</p>
-    <h2>Pick a kind of file</h2>
-    <div class="grid grid-3">
-      {categories.map((c) => (
-        <a class="card cat" href={categoryHref[c.id]} style={`--k:${c.color}`}>
-          <span class="row"><span class="dot"></span><h3>{c.label}</h3></span>
-          <p class="small muted">{c.blurb}</p>
-          {c.id === "docs" && <span class="badge">Desktop app</span>}
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <section class="wrap section">
-    <p class="eyebrow">Popular conversions</p>
-    <h2>Jump straight in</h2>
-    <ul class="links">
-      {popular.map((p) => (
-        <li><a class="chip" href={p.href} style={`--k:${p.category.color}`}><span class="dot"></span>{p.fromLabel} to {p.toLabel}</a></li>
+    <ul class="kinds">
+      {kinds.map((k) => (
+        <li>
+          <a href={categoryHref[k.id]}><Icon name={iconFor[k.id]} size={32} /><span>{k.label}</span></a>
+          <p class="muted">{k.formats}{k.desktopOnly && <span class="badge warn">Desktop app</span>}</p>
+        </li>
       ))}
     </ul>
   </section>
 
-  <section class="wrap section">
-    <div class="card tint private grid grid-2">
-      <div class="stack">
-        <p class="eyebrow">Private by design</p>
-        <h2>Runs in your browser. Nothing is uploaded.</h2>
-        <p>Most online converters send your file to a server, convert it there and send it back. Transmute downloads the converter to you instead, so the work happens on your own device.</p>
-        <p><a href="/privacy">Read the privacy page</a></p>
-      </div>
-      <ul class="stack checks">
-        <li><strong>No uploads.</strong> Your files never leave your device.</li>
-        <li><strong>No accounts.</strong> Nothing to sign up for.</li>
-        <li><strong>No tracking.</strong> No cookies, no analytics.</li>
-        <li><strong>Installable.</strong> Add it to your home screen like an app.</li>
+  <section class="wrap section" aria-labelledby="popular">
+    <h2 id="popular">Popular conversions</h2>
+    <ul class="flow">
+      {popular.map((p) => <li><a href={p.href}>{p.fromLabel} to {p.toLabel}</a></li>)}
+    </ul>
+  </section>
+
+  <section class="wrap section private" aria-labelledby="private">
+    <div class="private-text">
+      <h2 id="private" class="statement">Runs in your browser. Nothing is uploaded.</h2>
+      <p class="lede">Most online converters send your file to a server, convert it there and send it back. Transmute downloads the converter to you instead, so the work happens on your own device.</p>
+      <ul class="promises">
+        {promises.map(([h, t]) => <li><Icon name="check" size={20} /><span><strong>{h}</strong> {t}</span></li>)}
       </ul>
+      <p><a href="/privacy">Read the privacy page</a></p>
     </div>
+    <svg class="diagram" viewBox="0 0 480 300" role="img" aria-labelledby="diagram-t">
+      <title id="diagram-t">Your file goes in and the new file comes out, both inside your device. Nothing crosses to a server.</title>
+      <path class="boundary" d="M84 276H396A62 62 0 0 0 420 156A82 82 0 0 0 292 92A92 92 0 0 0 136 104A90 90 0 0 0 84 276Z" />
+      <text x="240" y="132" class="lbl">your device</text>
+      <g transform="translate(104 156)">
+        <rect class="file" width="56" height="72" rx="10" />
+        <path class="file-line" d="M14 26h28M14 37h28M14 48h18" />
+        <text x="28" y="100" class="lbl strong">photo.heic</text>
+      </g>
+      <path class="flow-arrow" d="M180 192h112M282 182l10 10-10 10" />
+      <text x="236" y="176" class="lbl">converted here</text>
+      <g transform="translate(316 156)">
+        <rect class="file new" width="56" height="72" rx="10" />
+        <path class="file-line" d="M14 26h28M14 37h28M14 48h18" />
+        <text x="28" y="100" class="lbl strong">photo.jpg</text>
+      </g>
+    </svg>
   </section>
 
-  <section class="wrap section">
-    <div class="card desk grid grid-2">
-      <div class="stack">
-        <p class="eyebrow">For Linux</p>
-        <h2>Need more muscle? Get the desktop app.</h2>
-        <ul class="stack small">
-          <li>Drop whole folders; the output mirrors your folder layout.</li>
-          <li>No size limit, at native ffmpeg speed.</li>
-          <li>Word, spreadsheets and slides via LibreOffice.</li>
-          <li>A DaVinci Resolve-ready mode for silent or offline clips.</li>
-        </ul>
-        <p class="row" style="flex-wrap:wrap"><a class="btn primary" href="/desktop">See the desktop app</a><a class="btn ghost" href={github}>View on GitHub</a></p>
-      </div>
-      <img class="desk-art" src="/art/desk.svg" alt="" width="200" height="200" />
+  <section class="wrap section desk" aria-labelledby="desk">
+    <div class="desk-text">
+      <h2 id="desk">Need more muscle? Get the desktop app.</h2>
+      <ul class="stack">
+        <li>Drop whole folders; the output mirrors your folder layout.</li>
+        <li>No size limit, at native ffmpeg speed.</li>
+        <li>Word, spreadsheets and slides via LibreOffice.</li>
+        <li>A DaVinci Resolve-ready mode for silent or offline clips.</li>
+      </ul>
+      <p class="row"><a class="btn primary" href="/desktop">See the desktop app</a><a class="btn ghost" href={github}>View on GitHub</a></p>
     </div>
+    <img class="shot" src="/art/desktop-screenshot.png" alt="The Transmute desktop app for Linux, with a folder of files ready to convert" width="980" height="768" loading="lazy" decoding="async" />
   </section>
 
-  <section class="wrap section">
-    <p class="eyebrow">Questions</p>
-    <h2>Good to know</h2>
+  <section class="wrap section" aria-labelledby="faq">
+    <h2 id="faq">Good to know</h2>
     <Faq items={faq} />
   </section>
 </Base>
 
 <style>
-  .hero { text-align: center; padding: var(--s6) var(--s2) var(--s5); }
-  .hero .cast { margin-bottom: var(--s4); }
-  .hero h1 { font-size: clamp(2.4rem, 7vw, 4.25rem); max-width: 14ch; margin: 0 auto var(--s3); letter-spacing: -.02em; }
-  .hl { color: var(--primary); background: linear-gradient(transparent 62%, color-mix(in srgb, var(--accent) 28%, transparent) 62%); }
-  .sub { font-size: 20px; color: var(--muted); max-width: 36ch; margin: 0 auto; }
-  .cat { display: flex; flex-direction: column; gap: var(--s1); }
-  .cat .badge { align-self: flex-start; --k: var(--warn); }
-  .private { align-items: center; padding: var(--s5); }
-  .checks { list-style: none; }
-  .checks li { background: var(--surface); border-radius: var(--r1); padding: 12px var(--s2); }
-  .desk { align-items: center; padding: var(--s5); }
-  .desk ul { padding-left: var(--s3); }
-  .desk-art { justify-self: center; width: 200px; height: 200px; }
-  @media (max-width: 720px) { .hero { padding-top: var(--s4); } .private, .desk { padding: var(--s3); } .desk-art { display: none; } }
+  .hero { padding-top: var(--sp-4); }
+  .hero h1 { max-width: 20ch; }
+  .hero .lede { margin-top: var(--sp-2); max-width: 72ch; }
+  .hero .tool { margin-top: var(--sp-4); }
+
+  /* What it converts: a heading column and a wide list of large text links */
+  .band { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp-3); }
+  .band-head { grid-column: 1 / span 4; align-self: start; position: sticky; top: var(--sp-4); }
+  .band-head p { margin-top: var(--sp-2); max-width: 32ch; }
+  .kinds { grid-column: 6 / -1; list-style: none; }
+  .kinds li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--sp-1) var(--sp-3); align-items: baseline; padding: var(--sp-3) 0; border-top: 1px solid var(--haze); }
+  .kinds li:last-child { border-bottom: 1px solid var(--haze); }
+  .kinds li:nth-child(even) a { margin-left: var(--sp-6); }
+  .kinds a { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); font-size: var(--fs-32); line-height: 40px; font-weight: 500; letter-spacing: -.03em; color: var(--ink); text-decoration: none; transition: color var(--t-fast) var(--ease); }
+  .kinds a .icon { color: var(--ink-2); transition: color var(--t-fast) var(--ease), transform var(--t) var(--ease); }
+  .kinds a:hover { color: var(--act); }
+  .kinds a:hover .icon { color: var(--act); transform: translateX(var(--sp-0)); }
+  .kinds p { font-size: var(--fs-15); }
+  .kinds .badge { margin-left: var(--sp-1); }
+
+  /* Privacy: one statement and the diagram */
+  .private { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-3); align-items: center; }
+  .private-text { grid-column: 1 / span 7; display: grid; gap: var(--sp-3); }
+  .statement { font-size: var(--fs-48); line-height: 56px; max-width: 16ch; }
+  .promises { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-4); }
+  .promises li { display: flex; gap: var(--sp-1); align-items: flex-start; }
+  .promises .icon { color: var(--ok); margin-top: 2px; }
+  .diagram { grid-column: 8 / -1; width: 100%; height: auto; overflow: visible; }
+  .boundary { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 2 6; stroke-linecap: round; }
+  .file { fill: var(--cloud); stroke: var(--ink); stroke-width: 1.75; }
+  .file.new { stroke: var(--act); }
+  .file-line { stroke: var(--ink-2); stroke-width: 1.75; stroke-linecap: round; fill: none; }
+  .flow-arrow { fill: none; stroke: var(--act); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .lbl { font-family: var(--font); font-size: 15px; fill: var(--ink-2); text-anchor: middle; }
+  .lbl.strong { fill: var(--ink); font-weight: 600; }
+
+  /* Desktop teaser */
+  .desk { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-3); align-items: center; }
+  .desk-text { grid-column: 1 / span 5; display: grid; gap: var(--sp-3); }
+  .desk-text ul { padding-left: var(--sp-3); gap: var(--sp-1); }
+  .desk-text li::marker { color: var(--ink-2); }
+  .shot { grid-column: 6 / -1; width: 100%; border-radius: var(--r-3); box-shadow: var(--shadow); }
+
+  @media (max-width: 960px) {
+    .band-head, .kinds, .private-text, .diagram, .desk-text, .shot { grid-column: 1 / -1; }
+    .band-head { position: static; }
+    .diagram { max-width: 480px; }
+  }
+  @media (max-width: 720px) {
+    .hero { padding-top: var(--sp-2); }
+    .hero .tool { margin-top: var(--sp-3); }
+    .kinds li { grid-template-columns: 1fr; }
+    .kinds li:nth-child(even) a { margin-left: 0; }
+    .kinds a { font-size: var(--fs-24); line-height: 32px; }
+    .statement { font-size: var(--fs-32); line-height: 40px; }
+    .promises { grid-template-columns: 1fr; }
+  }
 </style>
