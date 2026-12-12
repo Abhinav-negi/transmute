@@ -1,0 +1,120 @@
+---
+import Base from "../layouts/Base.astro";
+import Converter from "../components/Converter.astro";
+import Faq from "../components/Faq.astro";
+import { categories, categoryHref, pairs, webAppLd, describe, github } from "../components/catalog";
+
+const title = "Transmute: free, private file converter in your browser";
+const description = describe(
+  "Convert video, audio, images and PDFs for free, right in your browser.",
+  "Nothing is uploaded: your files never leave your device.",
+  "No sign-up, no watermark.",
+  "No sign-up."
+);
+
+// A few popular links per category, in catalog order.
+const popular = categories.flatMap((c) => pairs.filter((p) => p.category.id === c.id).slice(0, 4));
+const faq = [
+  { q: "Is Transmute really free?", a: "Yes. No sign-up, no watermark, no limits on how many files you convert. It's an open-source project under the MIT licence." },
+  { q: "Are my files uploaded anywhere?", a: "No. The conversion runs inside your browser using WebAssembly. Your files stay on your device; you can even watch your network tab to check." },
+  { q: "How big can my files be?", a: "That depends on your device's memory. A few hundred MB is usually fine on a laptop; phones manage less. For big batches or huge files, use the <a href=\"/desktop\">desktop app</a>, which has no size limit." },
+  { q: "Why is video conversion slower than on a desktop app?", a: "Browsers run ffmpeg as WebAssembly on one thread, which is several times slower than native code. Short clips are quick; long films are better in the desktop app." },
+  { q: "Does it work on my phone?", a: "Yes, on recent iPhone and Android browsers. Images, audio and PDFs work well; long videos can run out of memory on phones." },
+  { q: "Can I convert Word or Excel documents?", a: "Not in the browser. Documents need LibreOffice, so they're handled by the <a href=\"/desktop\">Linux desktop app</a>." },
+];
+const cast = [1, 2, 3, 4, 5, 6];
+---
+<Base title={title} description={description} path="/" jsonld={webAppLd("Transmute", Astro.site!.href, description)}>
+  <section class="hero wrap">
+    <div class="cast" aria-hidden="true">
+      {cast.map((n) => <img src={`/art/cast-${n}.svg`} alt="" width="72" height="72" />)}
+    </div>
+    <h1>Turn any file into the file <span class="hl">you need.</span></h1>
+    <p class="sub">Video, audio, images and PDFs, converted right here in your browser. Free, and nothing is uploaded.</p>
+  </section>
+
+  <section class="wrap tool" aria-label="Converter">
+    <Converter />
+  </section>
+
+  <section class="wrap section">
+    <p class="eyebrow">What can it do</p>
+    <h2>Pick a kind of file</h2>
+    <div class="grid grid-3">
+      {categories.map((c) => (
+        <a class="card cat" href={categoryHref[c.id]} style={`--k:${c.color}`}>
+          <span class="row"><span class="dot"></span><h3>{c.label}</h3></span>
+          <p class="small muted">{c.blurb}</p>
+          {c.id === "docs" && <span class="badge">Desktop app</span>}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <p class="eyebrow">Popular conversions</p>
+    <h2>Jump straight in</h2>
+    <ul class="links">
+      {popular.map((p) => (
+        <li><a class="chip" href={p.href} style={`--k:${p.category.color}`}><span class="dot"></span>{p.fromLabel} to {p.toLabel}</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap section">
+    <div class="card tint private grid grid-2">
+      <div class="stack">
+        <p class="eyebrow">Private by design</p>
+        <h2>Runs in your browser. Nothing is uploaded.</h2>
+        <p>Most online converters send your file to a server, convert it there and send it back. Transmute downloads the converter to you instead, so the work happens on your own device.</p>
+        <p><a href="/privacy">Read the privacy page</a></p>
+      </div>
+      <ul class="stack checks">
+        <li><strong>No uploads.</strong> Your files never leave your device.</li>
+        <li><strong>No accounts.</strong> Nothing to sign up for.</li>
+        <li><strong>No tracking.</strong> No cookies, no analytics.</li>
+        <li><strong>Installable.</strong> Add it to your home screen like an app.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="card desk grid grid-2">
+      <div class="stack">
+        <p class="eyebrow">For Linux</p>
+        <h2>Need more muscle? Get the desktop app.</h2>
+        <ul class="stack small">
+          <li>Drop whole folders; the output mirrors your folder layout.</li>
+          <li>No size limit, at native ffmpeg speed.</li>
+          <li>Word, spreadsheets and slides via LibreOffice.</li>
+          <li>A DaVinci Resolve-ready mode for silent or offline clips.</li>
+        </ul>
+        <p class="row" style="flex-wrap:wrap"><a class="btn primary" href="/desktop">See the desktop app</a><a class="btn ghost" href={github}>View on GitHub</a></p>
+      </div>
+      <img class="desk-art" src="/art/desk.svg" alt="" width="200" height="200" />
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <p class="eyebrow">Questions</p>
+    <h2>Good to know</h2>
+    <Faq items={faq} />
+  </section>
+</Base>
+
+<style>
+  .hero { text-align: center; padding: var(--s6) var(--s2) var(--s5); }
+  .hero .cast { margin-bottom: var(--s4); }
+  .hero h1 { font-size: clamp(2.4rem, 7vw, 4.25rem); max-width: 14ch; margin: 0 auto var(--s3); letter-spacing: -.02em; }
+  .hl { color: var(--primary); background: linear-gradient(transparent 62%, color-mix(in srgb, var(--accent) 28%, transparent) 62%); }
+  .sub { font-size: 20px; color: var(--muted); max-width: 36ch; margin: 0 auto; }
+  .cat { display: flex; flex-direction: column; gap: var(--s1); }
+  .cat .badge { align-self: flex-start; --k: var(--warn); }
+  .private { align-items: center; padding: var(--s5); }
+  .checks { list-style: none; }
+  .checks li { background: var(--surface); border-radius: var(--r1); padding: 12px var(--s2); }
+  .desk { align-items: center; padding: var(--s5); }
+  .desk ul { padding-left: var(--s3); }
+  .desk-art { justify-self: center; width: 200px; height: 200px; }
+  @media (max-width: 720px) { .hero { padding-top: var(--s4); } .private, .desk { padding: var(--s3); } .desk-art { display: none; } }
+</style>

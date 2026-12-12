@@ -1,0 +1,72 @@
+---
+// The four category hubs: /video-converter, /audio-converter, /image-converter, /pdf-tools.
+import Base from "../layouts/Base.astro";
+import Converter from "../components/Converter.astro";
+import { hubs, targets, pairs, isWeb, categoryById, categoryHref, webAppLd, describe } from "../components/catalog";
+
+export function getStaticPaths() {
+  return hubs.map((h) => ({ params: { hub: h.slug }, props: { hub: h } }));
+}
+const { hub } = Astro.props as { hub: (typeof hubs)[number] };
+const ids = [hub.category, ...hub.also];
+const main = categoryById(hub.category);
+const inHub = targets.filter((t) => ids.includes(t.category));
+const web = inHub.filter(isWeb);
+const desktopOnly = inHub.filter((t) => !isWeb(t));
+const links = pairs.filter((p) => ids.includes(p.category.id));
+const path = `/${hub.slug}`;
+
+const description = describe(
+  hub.lede,
+  "Free, no sign-up, no watermark.",
+  "Free and no sign-up.",
+  "Free to use."
+);
+const crumbs = [{ name: "Home", href: "/" }, { name: hub.name, href: path }];
+---
+<Base title={hub.title} description={description} path={path} breadcrumbs={crumbs} jsonld={webAppLd(`Transmute ${hub.name}`, new URL(path, Astro.site).href, description)}>
+  <section class="wrap page-head">
+    <span class="badge" style={`--k:${main.color}`}>{main.label}</span>
+    <h1 style="margin-top:var(--s2)">{hub.h1}</h1>
+    <p>{hub.lede}</p>
+  </section>
+
+  <section class="wrap" aria-label="Converter">
+    <Converter category={hub.category} />
+  </section>
+
+  <section class="wrap section">
+    <h2>Formats you can make here</h2>
+    <div class="grid grid-2">
+      {web.map((t) => {
+        const c = categoryById(t.category);
+        return (
+          <div class="card fmt" style={`--k:${c.color}`}>
+            <h3 class="row"><span class="dot"></span>{t.label}</h3>
+            <p class="small muted">{t.about}</p>
+            {t.category === "resolve" && <p class="small"><a href={categoryHref.resolve}>Why Resolve on Linux needs this</a></p>}
+          </div>
+        );
+      })}
+    </div>
+    {desktopOnly.length > 0 && (
+      <p class="card tint small" style="margin-top:var(--s3)">
+        In the <a href="/desktop">Linux desktop app</a> only: {desktopOnly.map((t) => `${t.category === "docs" ? "documents to " : ""}${t.label}`).join(", ")}.
+        These need native tools or more memory than a browser tab gets.
+      </p>
+    )}
+  </section>
+
+  {links.length > 0 && (
+    <section class="wrap section">
+      <h2>Popular conversions</h2>
+      <ul class="links">
+        {links.map((p) => <li><a class="chip" href={p.href}>{p.fromLabel} to {p.toLabel}</a></li>)}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<style>
+  .fmt h3 { gap: var(--s1); margin-bottom: var(--s1); }
+</style>

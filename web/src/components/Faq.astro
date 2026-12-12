@@ -1,0 +1,13 @@
+---
+// Visible FAQ only. No FAQPage markup on purpose (Google restricted those rich results).
+interface Props { items: { q: string; a: string }[] }
+const { items } = Astro.props;
+---
+<div class="faq">
+  {items.map((it) => (
+    <details>
+      <summary>{it.q}</summary>
+      <p set:html={it.a} />
+    </details>
+  ))}
+</div>

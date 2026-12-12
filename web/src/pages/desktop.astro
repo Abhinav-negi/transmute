@@ -1,0 +1,85 @@
+---
+import { existsSync } from "node:fs";
+import Base from "../layouts/Base.astro";
+import { describe, github } from "../components/catalog";
+
+const path = "/desktop";
+const title = "Transmute for Linux: batch file converter app | Transmute";
+const description = describe(
+  "Transmute for Linux converts whole folders of video, audio, images, PDFs and documents with no size limit, plus a DaVinci Resolve-ready mode.",
+  "Free and open source.",
+  "Free."
+);
+// Shown once the screenshot is added to public/art/.
+const shot = existsSync(new URL("../../public/art/desktop-screenshot.png", import.meta.url)) || existsSync("public/art/desktop-screenshot.png");
+const url = new URL(path, Astro.site).href;
+const app = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Transmute for Linux",
+  url,
+  description,
+  applicationCategory: "MultimediaApplication",
+  operatingSystem: "Linux",
+  softwareRequirements: "Python 3, GTK 4.10+, libadwaita 1.5+, ffmpeg",
+  downloadUrl: github,
+  license: "https://opensource.org/licenses/MIT",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+const crumbs = [{ name: "Home", href: "/" }, { name: "Desktop app", href: path }];
+const features = [
+  ["Drag and drop folders", "Drop files or whole folders. Everything inside gets converted in one go."],
+  ["Mirrored output folders", "The output keeps your folder layout, so a shoot organised by day stays organised by day."],
+  ["No size limit", "Native ffmpeg on your own machine: as fast as your CPU, as big as your disk."],
+  ["Documents via LibreOffice", "Word, ODT, spreadsheets and slides to PDF, DOCX, XLSX, CSV and more."],
+  ["DaVinci Resolve-ready mode", "Fixes silent AAC audio and offline H.264/H.265 clips for Resolve on Linux, keeping timecode."],
+  ["Same formats as the web", "Every web conversion is here too, plus AVIF and full-quality 10-bit DNxHR."],
+];
+---
+<Base title={title} description={description} path={path} breadcrumbs={crumbs} jsonld={app}>
+  <section class="wrap page-head hero-d">
+    <div>
+      <span class="badge" style="--k:#B45309">Linux app</span>
+      <h1 style="margin-top:var(--s2)">Transmute for Linux</h1>
+      <p>Everything the web converter does, without the limits of a browser tab. Built with GTK 4 and libadwaita, so it fits right into GNOME.</p>
+      <p class="row" style="flex-wrap:wrap;margin-top:var(--s3)"><a class="btn primary" href="#install">Install it</a><a class="btn ghost" href={github}>Source on GitHub</a></p>
+    </div>
+    <img src="/art/desk.svg" alt="" width="180" height="180" />
+  </section>
+
+  {shot && (
+    <section class="wrap">
+      <img class="shot card lift" src="/art/desktop-screenshot.png" alt="The Transmute desktop app converting a folder of clips" width="1200" height="800" loading="lazy" />
+    </section>
+  )}
+
+  <section class="wrap section">
+    <h2>What you get</h2>
+    <div class="grid grid-3">
+      {features.map(([h, p]) => <div class="card"><h3>{h}</h3><p class="small muted" style="margin-top:var(--s1)">{p}</p></div>)}
+    </div>
+  </section>
+
+  <section class="wrap section prose" id="install">
+    <h2>Install</h2>
+    <h3>Requirements</h3>
+    <ul>
+      <li>Python 3</li>
+      <li>GTK 4.10+ and libadwaita 1.5+ (Debian 13, Ubuntu 24.04 or newer, Fedora 40 or newer)</li>
+      <li>ffmpeg</li>
+      <li>Optional: LibreOffice for documents, and poppler-utils for the PDF tools</li>
+    </ul>
+    <h3>Get it</h3>
+    <pre><code>git clone {github} && cd transmute/desktop && ./install.sh</code></pre>
+    <p>That adds Transmute to your app menu. To update later, run <code>git pull</code> in the same folder.</p>
+    <p class="small muted">Just need a quick conversion? The <a href="/">web version</a> works on any device, no install.</p>
+  </section>
+</Base>
+
+<style>
+  .hero-d { display: grid; grid-template-columns: 1fr auto; gap: var(--s4); align-items: center; }
+  .hero-d img { width: 180px; height: 180px; }
+  .shot { width: 100%; height: auto; padding: 0; overflow: hidden; }
+  @media (max-width: 720px) { .hero-d { grid-template-columns: 1fr; } .hero-d img { display: none; } }
+</style>

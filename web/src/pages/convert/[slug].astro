@@ -1,0 +1,88 @@
+---
+import Base from "../../layouts/Base.astro";
+import Converter from "../../components/Converter.astro";
+import Faq from "../../components/Faq.astro";
+import { pairs, inputs, hubFor, maxFileMB, webAppLd, describe, type Pair } from "../../components/catalog";
+
+export function getStaticPaths() {
+  return pairs.map((p) => ({ params: { slug: p.slug }, props: { pair: p } }));
+}
+const { pair } = Astro.props as { pair: Pair };
+const { from, to, target, category, fromLabel: F, toLabel: T } = pair;
+const hub = hubFor(category.id)!;
+const path = pair.href;
+const fromAbout = inputs[from]?.about;
+
+const title = [`Convert ${F} to ${T} free, no upload | Transmute`, `${F} to ${T} converter | Transmute`].find((t) => t.length <= 60)!;
+const description = describe(
+  `Convert ${F} to ${T} free in your browser.`,
+  target.about,
+  "Nothing is uploaded: your files stay on your device.",
+  "No sign-up, no watermark.",
+  "Free, no sign-up.",
+  "No sign-up."
+);
+
+const mb = maxFileMB(target);
+const lossy = !!(target.ffmpeg || target.quality || target.gif);
+const many = target.shape === "many-to-one";
+const faq = [
+  { q: `Is this ${F} to ${T} converter free?`, a: "Yes, completely. No sign-up, no watermark and no daily limit." },
+  { q: `Are my ${F} files uploaded?`, a: "No. The conversion runs inside your browser, so your files never leave your device. Nothing is sent to a server." },
+  { q: "Is there a file size limit?", a: mb ? `Files up to ${mb} MB work in the browser. For anything bigger, use the <a href="/desktop">desktop app</a>, which has no limit.` : `It depends on your device's memory: a few hundred MB is usually fine on a laptop, less on phones. The <a href="/desktop">desktop app</a> has no limit.` },
+  { q: "Will I lose quality?", a: lossy ? `${T} is a compressed format. Pick Smaller, Balanced or Best before you convert; Balanced looks the same as the original to most people.` : `${T} is saved at full quality. Converting can't add detail that wasn't in the ${F} to begin with, though.` },
+];
+
+const sameFrom = pairs.filter((p) => p.from === from && p.slug !== pair.slug);
+const sameTo = pairs.filter((p) => p.to === to && p.slug !== pair.slug);
+const crumbs = [{ name: "Home", href: "/" }, { name: hub.name, href: `/${hub.slug}` }, { name: `${F} to ${T}`, href: path }];
+---
+<Base title={title} description={description} path={path} breadcrumbs={crumbs} jsonld={webAppLd(`Transmute ${F} to ${T} converter`, new URL(path, Astro.site).href, description)}>
+  <section class="wrap page-head">
+    <span class="badge" style={`--k:${category.color}`}>{category.label}</span>
+    <h1 style="margin-top:var(--s2)">Convert {F} to {T}</h1>
+    <p>
+      {fromAbout ? `${F} is ${fromAbout}. ` : ""}{target.about}
+      {many ? ` Add as many ${F} files as you like and get one file back.` : ""} It all happens in your browser, so nothing is uploaded.
+    </p>
+  </section>
+
+  <section class="wrap" aria-label="Converter">
+    <Converter target={target.id} />
+  </section>
+
+  <section class="wrap section">
+    <h2>How to convert {F} to {T}</h2>
+    <ol class="steps grid grid-3">
+      <li class="card"><h3>Add your {F}</h3><p class="small muted">Drop {many ? "your files" : "the file"} on the box above, or tap it to pick from your device.</p></li>
+      <li class="card"><h3>Check the settings</h3><p class="small muted">“{target.label}” is already selected.{lossy ? " Choose a quality if you like." : ""}</p></li>
+      <li class="card"><h3>Convert and save</h3><p class="small muted">Press convert, wait a moment, then download your {T}. It's ready right away.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap section">
+    <h2>Questions</h2>
+    <Faq items={faq} />
+  </section>
+
+  {(sameFrom.length > 0 || sameTo.length > 0) && (
+    <section class="wrap section">
+      <h2>Related conversions</h2>
+      <div class="grid grid-2">
+        {sameFrom.length > 0 && (
+          <div class="stack">
+            <h3>More from {F}</h3>
+            <ul class="links">{sameFrom.map((p) => <li><a class="chip" href={p.href}>{p.fromLabel} to {p.toLabel}</a></li>)}</ul>
+          </div>
+        )}
+        {sameTo.length > 0 && (
+          <div class="stack">
+            <h3>More to {T}</h3>
+            <ul class="links">{sameTo.map((p) => <li><a class="chip" href={p.href}>{p.fromLabel} to {p.toLabel}</a></li>)}</ul>
+          </div>
+        )}
+      </div>
+      <p class="small" style="margin-top:var(--s3)"><a href={`/${hub.slug}`}>See everything in {hub.name}</a></p>
+    </section>
+  )}
+</Base>

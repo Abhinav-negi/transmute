@@ -1,0 +1,106 @@
+---
+import Base from "../layouts/Base.astro";
+import Converter from "../components/Converter.astro";
+import { describe } from "../components/catalog";
+
+const path = "/davinci-resolve-linux";
+const title = "DaVinci Resolve on Linux: no audio or media offline? | Transmute";
+const shortTitle = "DaVinci Resolve on Linux: no audio or media offline?";
+const description = describe(
+  "Clips silent or media offline in DaVinci Resolve on Linux? The free version can't decode AAC, H.264 or H.265.",
+  "Here's why, and how to fix it with ProRes/DNxHR.",
+  "Here's why, and the fix."
+);
+const url = new URL(path, Astro.site).href;
+const article = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: shortTitle,
+  description,
+  url,
+  mainEntityOfPage: url,
+  image: new URL("/og.png", Astro.site).href,
+  inLanguage: "en",
+  author: { "@type": "Person", name: "Abhinav Negi" },
+  publisher: { "@type": "Organization", name: "Transmute" },
+  datePublished: "2026-12-12",
+  dateModified: "2026-12-12",
+  proficiencyLevel: "Beginner",
+};
+const crumbs = [{ name: "Home", href: "/" }, { name: "Resolve on Linux", href: path }];
+---
+<Base title={title.length <= 60 ? title : shortTitle} description={description} path={path} breadcrumbs={crumbs} jsonld={article}>
+  <article class="wrap">
+    <header class="page-head">
+      <span class="badge" style="--k:#4F46E5">Guide</span>
+      <h1 style="margin-top:var(--s2)">DaVinci Resolve on Linux: no audio, or media offline? Here's why and the fix.</h1>
+      <p>Your phone clip plays fine everywhere else, but in Resolve it's silent, or shows up as "Media offline". It isn't your file and it isn't your setup.</p>
+    </header>
+
+    <div class="prose">
+      <h2>Why it happens</h2>
+      <p>The free version of DaVinci Resolve on Linux doesn't include decoders for a few very common formats:</p>
+      <ul>
+        <li><strong>AAC audio.</strong> Almost every phone, and many cameras, record AAC. Resolve imports the clip, but the audio track is silent or missing.</li>
+        <li><strong>H.264 and H.265 (HEVC) video.</strong> The usual video codecs from phones, drones and the web. These clips show up as offline, or won't import at all.</li>
+      </ul>
+      <p>That covers most footage people actually shoot. Even files that are otherwise edit-friendly can be caught out: the Blackmagic Camera app, for example, can record ProRes video with AAC audio, so the picture works and the sound doesn't.</p>
+
+      <h2>The fix: ProRes or DNxHR video, PCM audio</h2>
+      <p>Resolve on Linux is happy with intraframe editing codecs (ProRes, DNxHR) and uncompressed PCM audio. So the fix is to convert your clips into that combination before importing. Done right, it's quick and you lose nothing you'd notice:</p>
+      <ul>
+        <li><strong>If the video is already ProRes or DNxHR</strong>, keep it exactly as it is and only convert the audio to PCM. That takes seconds, even for long clips, and doesn't touch picture quality.</li>
+        <li><strong>If the video is H.264 or H.265</strong>, re-encode it to DNxHR with PCM audio. The files get bigger (editing codecs trade size for smooth scrubbing), but Resolve plays them happily.</li>
+      </ul>
+
+      <h3>With the Transmute desktop app</h3>
+      <p>The <a href="/desktop">Linux desktop app</a> has a Resolve-ready mode that does exactly this. Drop a folder of footage on it: ProRes and DNxHR clips are copied untouched with only the audio converted, and everything else becomes DNxHR with 24-bit PCM audio. It keeps the timecode, so you can relink to your original files later if you want, and there's no size limit.</p>
+
+      <h3>In your browser, for smaller files</h3>
+      <p>For a quick fix on a few smaller clips, use the converter below. It does the same job in your browser and nothing is uploaded. Browser memory is limited, so long or high-resolution clips are better in the desktop app.</p>
+    </div>
+
+    <div class="tool">
+      <Converter target="resolve-light" />
+    </div>
+
+    <div class="prose">
+      <h2>Prefer the command line? Here's the ffmpeg way</h2>
+      <p>Both commands keep the original file and write a new <code>.mov</code> next to it.</p>
+
+      <h3>Fix the audio only (video already ProRes or DNxHR)</h3>
+      <pre><code>ffmpeg -i in.mov -map 0:V:0 -map 0:a? -c:v copy -c:a pcm_s24le -map_metadata 0 out.mov</code></pre>
+      <ul>
+        <li><code>-map 0:V:0</code> takes the main video stream (capital V skips embedded cover images), and <code>-map 0:a?</code> takes every audio track, if there is one.</li>
+        <li><code>-c:v copy</code> copies the picture bit for bit, so there's no quality loss and it's fast.</li>
+        <li><code>-c:a pcm_s24le</code> turns the audio into 24-bit PCM, which Resolve reads.</li>
+        <li><code>-map_metadata 0</code> keeps the original metadata, such as the creation date.</li>
+      </ul>
+
+      <h3>Re-encode H.264 or H.265 to DNxHR</h3>
+      <pre><code>ffmpeg -i in.mp4 -c:v dnxhd -profile:v dnxhr_lb -vf "fps=30,format=yuv422p" -c:a pcm_s24le out.mov</code></pre>
+      <ul>
+        <li><code>dnxhr_lb</code> is the light DNxHR profile, fine for editing 1080p. Use <code>dnxhr_sq</code> or <code>dnxhr_hq</code> if you want more headroom.</li>
+        <li><code>format=yuv422p</code> sets the 8-bit 4:2:2 pixel format DNxHR expects.</li>
+        <li><code>fps=30</code> forces a constant frame rate. Change it to match your project (24, 25, 30, 60).</li>
+      </ul>
+
+      <h2>Phone footage and variable frame rate</h2>
+      <p>Phones usually record <strong>variable frame rate</strong> (VFR) video: to save power, the frame rate drifts as the light and motion change. Editors, Resolve included, expect a <strong>constant frame rate</strong>. With VFR footage you can see the audio slowly drift out of sync over a long clip, or frames stutter and jump.</p>
+      <p>That's why the re-encode command includes <code>fps=30</code>: every second gets exactly 30 frames, so picture and sound stay locked together. Pick the rate your project uses, and use the same one for every clip.</p>
+
+      <h2>Quick checklist</h2>
+      <ol>
+        <li>Silent audio, picture fine? Convert the audio to PCM and copy the video.</li>
+        <li>Offline or won't import? Re-encode to DNxHR with PCM audio.</li>
+        <li>Phone footage? Force a constant frame rate that matches your timeline.</li>
+        <li>Lots of clips, or big ones? Use the <a href="/desktop">desktop app</a> and convert whole folders at once.</li>
+      </ol>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .tool { margin: var(--s4) 0; }
+  .prose pre { max-width: 100%; }
+</style>

@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "web": { "maxFileMB": 500, "notes": "ffmpeg.wasm 0.12.10 single-thread. Inputs are mounted (WORKERFS), not copied; the output sits in memory, so output size is the real ceiling (~700 MB proven). ProRes (MOV) output is ~13x an H.264 input, so MOV inputs are capped at 1/8 of maxFileMB. On web, x264 presets above veryfast run as veryfast, WebM is VP8 (VP9 crashes), and Opus uses ffmpeg's native encoder (libopus crashes on stereo)." },
+  "kinds": ["video", "audio", "image", "pdf", "doc", "other"],
+  "options": {
+    "quality": [
+      { "id": "small", "label": "Smaller" },
+      { "id": "balanced", "label": "Balanced" },
+      { "id": "best", "label": "Best" }
+    ],
+    "size": [
+      { "id": "original", "label": "Original" },
+      { "id": "1080", "label": "1080p" },
+      { "id": "720", "label": "720p" },
+      { "id": "480", "label": "480p" }
+    ]
+  },
+  "categories": [
+    { "id": "resolve", "label": "Resolve-ready", "color": "#4F46E5", "icon": "spark", "blurb": "Edit-ready files for DaVinci Resolve on Linux: fixes silent AAC audio and H.264/HEVC clips." },
+    { "id": "video", "label": "Video", "color": "#7C3AED", "icon": "film", "blurb": "Change container, codec, size or turn clips into GIFs." },
+    { "id": "audio", "label": "Audio", "color": "#F97316", "icon": "wave", "blurb": "Convert audio, or pull the soundtrack out of a video." },
+    { "id": "image", "label": "Image", "color": "#0F766E", "icon": "image", "blurb": "JPG, PNG, WebP, AVIF, HEIC and more, with EXIF rotation handled." },
+    { "id": "pdf", "label": "PDF", "color": "#BE185D", "icon": "file", "blurb": "Make PDFs from images, split PDFs into images, or merge PDFs." },
+    { "id": "docs", "label": "Documents", "color": "#B45309", "icon": "doc", "blurb": "Word, LibreOffice, spreadsheets and slides via LibreOffice (desktop app)." }
+  ],
+  "targets": [
+    { "id": "resolve-light", "category": "resolve", "label": "Light 1080p (DNxHR LB)", "ext": ".mov", "accepts": ["video", "audio", "image", "pdf", "doc", "other"], "engine": "resolve", "platforms": ["desktop", "web"], "about": "Copies ProRes/DNxHR untouched and only fixes the audio; re-encodes everything else to light DNxHR with PCM audio. Audio becomes 24-bit WAV." },
+    { "id": "resolve-full", "category": "resolve", "label": "Full quality 10-bit (DNxHR HQX)", "ext": ".mov", "accepts": ["video", "audio", "image", "pdf", "doc", "other"], "engine": "resolve", "platforms": ["desktop"], "about": "Like Light, but re-encodes at original resolution in 10-bit DNxHR HQX. Large files." },
+
+    { "id": "mp4", "category": "video", "label": "MP4", "ext": ".mp4", "accepts": ["video"], "engine": "ffmpeg", "platforms": ["desktop", "web"], "about": "H.264 video with AAC audio. Plays on every phone, browser and TV.",
+      "ffmpeg": {
+        "small": ["-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart"],
+        "balanced": ["-c:v", "libx264", "-preset", "medium", "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"],
+        "best": ["-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart"] } },
+    { "id": "webm", "category": "video", "label": "WebM", "ext": ".webm", "accepts": ["video"], "engine": "ffmpeg", "platforms": ["desktop", "web"], "about": "Open VP9/VP8 video with Opus audio, made for the web.",
+      "ffmpeg": {
+        "small": ["-c:v", "libvpx-vp9", "-crf", "38", "-b:v", "0", "-deadline", "realtime", "-cpu-used", "8", "-row-mt", "1", "-c:a", "libopus", "-b:a", "96k"],
+        "balanced": ["-c:v", "libvpx-vp9", "-crf", "32", "-b:v", "0", "-deadline", "good", "-cpu-used", "4", "-row-mt", "1", "-c:a", "libopus", "-b:a", "128k"],
+        "best": ["-c:v", "libvpx-vp9", "-crf", "24", "-b:v", "0", "-deadline", "good", "-cpu-used", "2", "-row-mt", "1", "-c:a", "libopus", "-b:a", "192k"] } },
+    { "id": "mov", "category": "video", "label": "MOV (ProRes)", "ext": ".mov", "accepts": ["video"], "engine": "ffmpeg", "platforms": ["desktop", "web"], "about": "Apple ProRes with uncompressed audio. The editing format of Final Cut and most NLEs.",
+      "ffmpeg": {
+        "small": ["-c:v", "prores_ks", "-profile:v", "0", "-pix_fmt", "yuv422p10le", "-c:a", "pcm_s16le"],
+        "balanced": ["-c:v", "prores_ks", "-profile:v", "1", "-pix_fmt", "yuv422p10le", "-c:a", "pcm_s16le"],
+        "best": ["-c:v", "prores_ks", "-profile:v", "3", "-pix_fmt", "yuv422p10le", "-c:a", "pcm_s24le"] } },
+    { "id": "mkv", "category": "video", "label": "MKV", "ext": ".mkv", "accepts": ["video"], "engine": "ffmpeg", "platforms": ["desktop", "web"], "about": "Matroska with H.264 and AAC. Flexible container that keeps every audio track.",
+      "ffmpeg": {
+        "small": ["-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k"],
+        "balanced": ["-c:v", "libx264", "-preset", "medium", "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k"],
+        "best": ["-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k"] } },
+    { "id": "gif", "category": "video", "label": "GIF", "ext": ".gif", "accepts": ["video"], "engine": "ffmpeg", "platforms": ["desktop", "web"], "about": "Animated GIF with an optimised palette. Silent, loops forever.",
+      "gif": { "small": { "fps": 10, "width": 360 }, "balanced": { "fps": 12, "width": 480 }, "best": { "fps": 15, "width": 640 } } },
+
+    { "id": "mp3", "category": "audio", "label": "MP3", "ext": ".mp3", "accepts": ["audio", "video"], "engine": "ffmpeg", "platforms": ["desktop", "web"], "about": "The most compatible audio format there is.",
+      "ffmpeg": { "small": ["-vn", "-c:a", "libmp3lame", "-q:a", "5"], "balanced": ["-vn", "-c:a", "libmp3lame", "-q:a", "2"], "best": ["-vn", "-c:a", "libmp3lame", "-b:a", "320k"] } },
+    { "id": "wav", "category": "audio", "label": "WAV", "ext": ".wav", "accepts": ["audio", "video"], "engine": "ffmpeg", "platforms": ["desktop", "web"], "about": "Uncompressed PCM audio. What editors and DAWs like best.",
+      "ffmpeg": { "small": ["-vn", "-c:a", "pcm_s16le"], "balanced": ["-vn", "-c:a", "pcm_s16le"], "best": ["-vn", "-c:a", "pcm_s24le", "-rf64", "auto"] } },
+    { "id": "flac", "category": "audio", "label": "FLAC", "ext": ".flac", "accepts": ["audio", "video"], "engine": "ffmpeg", "platforms": ["desktop", "web"], "about": "Lossless and about half the size of WAV.",
+      "ffmpeg": { "small": ["-vn", "-c:a", "flac", "-compression_level", "8"], "balanced": ["-vn", "-c:a", "flac", "-compression_level", "5"], "best": ["-vn", "-c:a", "flac", "-compression_level", "5"] } },
+    { "id": "m4a", "category": "audio", "label": "M4A (AAC)", "ext": ".m4a", "accepts": ["audio", "video"], "engine": "ffmpeg", "platforms": ["desktop", "web"], "about": "AAC audio, the default on Apple devices.",
+      "ffmpeg": { "small": ["-vn", "-c:a", "aac", "-b:a", "128k"], "balanced": ["-vn", "-c:a", "aac", "-b:a", "192k"], "best": ["-vn", "-c:a", "aac", "-b:a", "256k"] } },
+    { "id": "ogg", "category": "audio", "label": "OGG (Vorbis)", "ext": ".ogg", "accepts": ["audio", "video"], "engine": "ffmpeg", "platforms": ["desktop", "web"], "about": "Open, royalty-free audio. Popular in games.",
+      "ffmpeg": { "small": ["-vn", "-c:a", "libvorbis", "-q:a", "3"], "balanced": ["-vn", "-c:a", "libvorbis", "-q:a", "5"], "best": ["-vn", "-c:a", "libvorbis", "-q:a", "8"] } },
+    { "id": "opus", "category": "audio", "label": "Opus", "ext": ".opus", "accepts": ["audio", "video"], "engine": "ffmpeg", "platforms": ["desktop", "web"], "about": "The most efficient modern codec. Great for voice and podcasts.",
+      "ffmpeg": { "small": ["-vn", "-c:a", "libopus", "-b:a", "64k"], "balanced": ["-vn", "-c:a", "libopus", "-b:a", "128k"], "best": ["-vn", "-c:a", "libopus", "-b:a", "192k"] } },
+
+    { "id": "jpg", "category": "image", "label": "JPG", "ext": ".jpg", "accepts": ["image"], "engine": "image", "platforms": ["desktop", "web"], "about": "Small photos that open everywhere.", "quality": { "small": 70, "balanced": 85, "best": 95 } },
+    { "id": "png", "category": "image", "label": "PNG", "ext": ".png", "accepts": ["image"], "engine": "image", "platforms": ["desktop", "web"], "about": "Lossless, keeps transparency. Best for screenshots and graphics." },
+    { "id": "webp", "category": "image", "label": "WebP", "ext": ".webp", "accepts": ["image"], "engine": "image", "platforms": ["desktop", "web"], "about": "Modern web format, about 30% smaller than JPG.", "quality": { "small": 70, "balanced": 82, "best": 95 } },
+    { "id": "avif", "category": "image", "label": "AVIF", "ext": ".avif", "accepts": ["image"], "engine": "image", "platforms": ["desktop"], "about": "Next-generation format, smaller still than WebP.", "quality": { "small": 50, "balanced": 65, "best": 85 } },
+    { "id": "tiff", "category": "image", "label": "TIFF", "ext": ".tiff", "accepts": ["image"], "engine": "image", "platforms": ["desktop", "web"], "about": "Lossless format for print and archiving." },
+    { "id": "bmp", "category": "image", "label": "BMP", "ext": ".bmp", "accepts": ["image"], "engine": "image", "platforms": ["desktop", "web"], "about": "Plain bitmap. Huge, but anything can read it." },
+    { "id": "ico", "category": "image", "label": "ICO", "ext": ".ico", "accepts": ["image"], "engine": "image", "platforms": ["desktop", "web"], "about": "Windows and website favicon, resized to 256 px." },
+
+    { "id": "images-to-pdf", "category": "pdf", "label": "Images → PDF", "ext": ".pdf", "accepts": ["image"], "engine": "pdf", "shape": "many-to-one", "platforms": ["desktop", "web"], "about": "Puts every selected image on its own page of one PDF." },
+    { "id": "pdf-to-jpg", "category": "pdf", "label": "PDF → JPG", "ext": ".jpg", "accepts": ["pdf"], "engine": "pdf", "shape": "one-to-many", "platforms": ["desktop", "web"], "about": "Each page becomes a JPG, in a folder named after the PDF." },
+    { "id": "pdf-to-png", "category": "pdf", "label": "PDF → PNG", "ext": ".png", "accepts": ["pdf"], "engine": "pdf", "shape": "one-to-many", "platforms": ["desktop", "web"], "about": "Each page becomes a sharp PNG, in a folder named after the PDF." },
+    { "id": "merge-pdf", "category": "pdf", "label": "Merge PDFs", "ext": ".pdf", "accepts": ["pdf"], "engine": "pdf", "shape": "many-to-one", "platforms": ["desktop", "web"], "about": "Joins the selected PDFs, in list order, into one file." },
+
+    { "id": "doc-pdf", "category": "docs", "label": "PDF", "ext": ".pdf", "accepts": ["doc"], "engine": "soffice", "soffice": "pdf", "platforms": ["desktop"], "about": "Any document, spreadsheet or slide deck as a PDF." },
+    { "id": "doc-docx", "category": "docs", "label": "Word (DOCX)", "ext": ".docx", "accepts": ["doc"], "engine": "soffice", "soffice": "docx", "only": [".doc", ".odt", ".rtf", ".txt", ".html", ".htm"], "platforms": ["desktop"], "about": "Microsoft Word format." },
+    { "id": "doc-odt", "category": "docs", "label": "ODT", "ext": ".odt", "accepts": ["doc"], "engine": "soffice", "soffice": "odt", "only": [".doc", ".docx", ".rtf", ".txt", ".html", ".htm"], "platforms": ["desktop"], "about": "LibreOffice / OpenDocument text." },
+    { "id": "doc-txt", "category": "docs", "label": "Plain text", "ext": ".txt", "accepts": ["doc"], "engine": "soffice", "soffice": "txt:Text", "only": [".doc", ".docx", ".odt", ".rtf", ".html", ".htm"], "platforms": ["desktop"], "about": "Just the words, no formatting." },
+    { "id": "doc-xlsx", "category": "docs", "label": "Excel (XLSX)", "ext": ".xlsx", "accepts": ["doc"], "engine": "soffice", "soffice": "xlsx", "only": [".xls", ".ods", ".csv"], "platforms": ["desktop"], "about": "Microsoft Excel format." },
+    { "id": "doc-csv", "category": "docs", "label": "CSV", "ext": ".csv", "accepts": ["doc"], "engine": "soffice", "soffice": "csv", "only": [".xls", ".xlsx", ".ods"], "platforms": ["desktop"], "about": "First sheet as comma-separated values." },
+    { "id": "doc-pptx", "category": "docs", "label": "PowerPoint (PPTX)", "ext": ".pptx", "accepts": ["doc"], "engine": "soffice", "soffice": "pptx", "only": [".ppt", ".odp"], "platforms": ["desktop"], "about": "Microsoft PowerPoint format." }
+  ],
+  "docExts": [".doc", ".docx", ".odt", ".rtf", ".txt", ".html", ".htm", ".xls", ".xlsx", ".ods", ".csv", ".ppt", ".pptx", ".odp", ".md"],
+  "inputs": {
+    "mp4": { "label": "MP4", "kind": "video", "about": "the everyday video format from phones, cameras and the web" },
+    "mov": { "label": "MOV", "kind": "video", "about": "Apple's QuickTime format, used by iPhones and pro cameras" },
+    "mkv": { "label": "MKV", "kind": "video", "about": "the Matroska container, common for films with several audio tracks" },
+    "webm": { "label": "WebM", "kind": "video", "about": "the open web video format used by browsers and screen recorders" },
+    "avi": { "label": "AVI", "kind": "video", "about": "an older Windows video container" },
+    "flv": { "label": "FLV", "kind": "video", "about": "the old Flash video format" },
+    "wmv": { "label": "WMV", "kind": "video", "about": "Windows Media Video" },
+    "m4v": { "label": "M4V", "kind": "video", "about": "Apple's MP4 variant from iTunes and iOS" },
+    "3gp": { "label": "3GP", "kind": "video", "about": "the video format of older mobile phones" },
+    "mp3": { "label": "MP3", "kind": "audio", "about": "the most common compressed audio format" },
+    "wav": { "label": "WAV", "kind": "audio", "about": "uncompressed audio from recorders and DAWs" },
+    "m4a": { "label": "M4A", "kind": "audio", "about": "AAC audio from iPhones, voice memos and iTunes" },
+    "aac": { "label": "AAC", "kind": "audio", "about": "raw AAC audio" },
+    "flac": { "label": "FLAC", "kind": "audio", "about": "lossless compressed audio" },
+    "ogg": { "label": "OGG", "kind": "audio", "about": "Ogg Vorbis audio" },
+    "opus": { "label": "Opus", "kind": "audio", "about": "modern Opus audio from WhatsApp and Discord voice notes" },
+    "wma": { "label": "WMA", "kind": "audio", "about": "Windows Media Audio" },
+    "aiff": { "label": "AIFF", "kind": "audio", "about": "Apple's uncompressed audio format" },
+    "jpg": { "label": "JPG", "kind": "image", "about": "the standard photo format" },
+    "png": { "label": "PNG", "kind": "image", "about": "lossless images with transparency" },
+    "webp": { "label": "WebP", "kind": "image", "about": "Google's modern web image format" },
+    "heic": { "label": "HEIC", "kind": "image", "about": "the photo format iPhones save by default" },
+    "avif": { "label": "AVIF", "kind": "image", "about": "the next-generation AV1 image format" },
+    "gif": { "label": "GIF", "kind": "image", "about": "simple images and animations" },
+    "bmp": { "label": "BMP", "kind": "image", "about": "uncompressed Windows bitmaps" },
+    "tiff": { "label": "TIFF", "kind": "image", "about": "high-quality images for print and scanning" },
+    "pdf": { "label": "PDF", "kind": "pdf", "about": "documents that look the same everywhere" }
+  },
+  "pages": [
+    { "from": "mp4", "to": "mp3" }, { "from": "mov", "to": "mp4" }, { "from": "mkv", "to": "mp4" }, { "from": "webm", "to": "mp4" },
+    { "from": "avi", "to": "mp4" }, { "from": "flv", "to": "mp4" }, { "from": "wmv", "to": "mp4" }, { "from": "m4v", "to": "mp4" },
+    { "from": "3gp", "to": "mp4" }, { "from": "mp4", "to": "gif" }, { "from": "mov", "to": "gif" }, { "from": "webm", "to": "gif" },
+    { "from": "mp4", "to": "webm" }, { "from": "mp4", "to": "mov" }, { "from": "mp4", "to": "wav" }, { "from": "mov", "to": "mp3" },
+    { "from": "webm", "to": "mp3" }, { "from": "mkv", "to": "mp3" }, { "from": "avi", "to": "mp3" }, { "from": "mov", "to": "wav" },
+    { "from": "wav", "to": "mp3" }, { "from": "m4a", "to": "mp3" }, { "from": "flac", "to": "mp3" }, { "from": "ogg", "to": "mp3" },
+    { "from": "aac", "to": "mp3" }, { "from": "opus", "to": "mp3" }, { "from": "wma", "to": "mp3" }, { "from": "aiff", "to": "mp3" },
+    { "from": "mp3", "to": "wav" }, { "from": "m4a", "to": "wav" }, { "from": "flac", "to": "wav" }, { "from": "aac", "to": "wav" },
+    { "from": "ogg", "to": "wav" }, { "from": "opus", "to": "wav" }, { "from": "aiff", "to": "wav" }, { "from": "mp3", "to": "flac" },
+    { "from": "wav", "to": "flac" }, { "from": "mp3", "to": "m4a" }, { "from": "wav", "to": "m4a" }, { "from": "mp3", "to": "ogg" },
+    { "from": "mp3", "to": "opus" }, { "from": "heic", "to": "jpg" }, { "from": "heic", "to": "png" }, { "from": "png", "to": "jpg" },
+    { "from": "jpg", "to": "png" }, { "from": "webp", "to": "jpg" }, { "from": "webp", "to": "png" }, { "from": "png", "to": "webp" },
+    { "from": "jpg", "to": "webp" }, { "from": "avif", "to": "jpg" }, { "from": "avif", "to": "png" }, { "from": "bmp", "to": "jpg" },
+    { "from": "tiff", "to": "jpg" }, { "from": "gif", "to": "png" }, { "from": "png", "to": "ico" }, { "from": "jpg", "to": "pdf", "target": "images-to-pdf" },
+    { "from": "png", "to": "pdf", "target": "images-to-pdf" }, { "from": "heic", "to": "pdf", "target": "images-to-pdf" }, { "from": "webp", "to": "pdf", "target": "images-to-pdf" },
+    { "from": "pdf", "to": "jpg", "target": "pdf-to-jpg" }, { "from": "pdf", "to": "png", "target": "pdf-to-png" }
+  ]
+}

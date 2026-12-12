@@ -1,0 +1,121 @@
+---
+import "@fontsource/josefin-sans/latin-400.css";
+import "@fontsource/josefin-sans/latin-600.css";
+import "@fontsource/josefin-sans/latin-700.css";
+import font400 from "@fontsource/josefin-sans/files/josefin-sans-latin-400-normal.woff2?url";
+import "../styles/tokens.css";
+import "../styles/global.css";
+import { github, categoryHref } from "../components/catalog";
+
+interface Crumb { name: string; href: string }
+interface Props { title: string; description: string; path: string; breadcrumbs?: Crumb[]; jsonld?: object | object[]; image?: string; noindex?: boolean }
+const { title, description, path, breadcrumbs, jsonld, image = "/og.png", noindex } = Astro.props;
+
+// Fail the build instead of shipping weak metadata.
+if (title.length > 60) throw new Error(`Title over 60 chars (${title.length}): ${title}`);
+if (description.length < 140 || description.length > 160) throw new Error(`Description not 140-160 chars (${description.length}) on ${path}`);
+
+const abs = (p: string) => new URL(p, Astro.site).href;
+const canonical = abs(path);
+const ld = [...(jsonld ? [jsonld].flat() : [])];
+if (breadcrumbs?.length) {
+  ld.push({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: abs(c.href) })),
+  });
+}
+const ldJson = (o: object) => JSON.stringify(o).replace(/</g, "\\u003c");
+
+const nav = [
+  { name: "Video", href: categoryHref.video },
+  { name: "Audio", href: categoryHref.audio },
+  { name: "Images", href: categoryHref.image },
+  { name: "PDF", href: categoryHref.pdf },
+  { name: "Resolve on Linux", href: categoryHref.resolve },
+  { name: "Desktop app", href: "/desktop" },
+];
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#4F46E5" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Transmute" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={abs(image)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Transmute: turn any file into the file you need." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={abs(image)} />
+    {ld.map((o) => <script type="application/ld+json" set:html={ldJson(o)} />)}
+    {import.meta.env.PROD && (
+      <script is:inline>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));</script>
+    )}
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Transmute</a>
+        <nav aria-label="Main">
+          {nav.map((n) => <a href={n.href} aria-current={n.href === path ? "page" : undefined}>{n.name}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main>
+      {breadcrumbs?.length && (
+        <nav class="crumbs wrap" aria-label="Breadcrumb">
+          <ol>
+            {breadcrumbs.map((c, i) => (
+              <li>{i === breadcrumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.href}>{c.name}</a>}</li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="wrap">
+        <div class="cols">
+          <div class="stack">
+            <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Transmute</a>
+            <p class="small muted">Free, private file conversion. Everything runs on your device.</p>
+            <p class="small">Made by Abhinav Negi · MIT licensed · <a href={github}>GitHub</a></p>
+          </div>
+          <ul class="small">
+            <li><a href="/video-converter">Video converter</a></li>
+            <li><a href="/audio-converter">Audio converter</a></li>
+            <li><a href="/image-converter">Image converter</a></li>
+            <li><a href="/pdf-tools">PDF tools</a></li>
+          </ul>
+          <ul class="small">
+            <li><a href="/davinci-resolve-linux">Resolve on Linux</a></li>
+            <li><a href="/desktop">Desktop app</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href={github}>Source code</a></li>
+          </ul>
+        </div>
+        <p class="credits tiny muted">
+          Illustrations: <a href="https://www.dicebear.com/styles/notionists/">Notionists</a> by Zoish (CC0).
+          Powered by <a href="https://github.com/ffmpegwasm/ffmpeg.wasm">ffmpeg.wasm</a> (GPL-2.0),
+          <a href="https://mozilla.github.io/pdf.js/">pdf.js</a>, <a href="https://pdf-lib.js.org/">pdf-lib</a> and
+          <a href="https://github.com/hoppergee/heic-to">heic-to</a> (LGPL-3.0). Font: Josefin Sans (OFL).
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
