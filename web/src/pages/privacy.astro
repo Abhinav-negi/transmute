@@ -4,7 +4,7 @@ import { describe, github } from "../components/catalog";
 
 const path = "/privacy";
 const description = describe(
-  "Transmute converts your files inside your browser. Nothing is uploaded, there are no accounts, no cookies and no analytics.",
+  "Transmute converts your files inside your browser. Nothing is uploaded, there are no accounts or cookies, only anonymous visit counts.",
   "Here is exactly what happens.",
   "Here's what happens."
 );
@@ -19,8 +19,8 @@ const crumbs = [{ name: "Home", href: "/" }, { name: "Privacy", href: path }];
     <div class="prose">
       <h2>Your files</h2>
       <p>Conversion runs locally, inside your browser tab. When you pick a file, it is read and converted on your device and the result is handed straight back to you. Your files are never uploaded to us or to anyone else.</p>
-      <h2>No accounts, cookies or analytics</h2>
-      <p>There is nothing to sign up for. The site sets no cookies and runs no analytics, ads or tracking scripts. Fonts and code are served from this site, not from third parties.</p>
+      <h2>No accounts or cookies</h2>
+      <p>There is nothing to sign up for. The site sets no cookies and runs no ads. We count anonymous visits (page, country, device type) with Vercel Web Analytics, which loads from this site, not a third party, and keeps no cookies. Fonts and code are served from this site too.</p>
       <h2>What your browser stores</h2>
       <p>To load faster and keep working on a flaky connection, your browser keeps a copy of the site's files (pages, scripts and the converter engine) in its cache. That is site code only, never your files. You can clear it any time from your browser's site settings.</p>
       <h2>Hosting</h2>

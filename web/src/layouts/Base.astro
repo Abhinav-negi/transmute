@@ -64,6 +64,8 @@ const nav = [
     {import.meta.env.PROD && (
       <script is:inline>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));</script>
     )}
+    {/* Vercel Web Analytics: cookieless visit counts, served from this site */}
+    {import.meta.env.PROD && <script is:inline defer src="/_vercel/insights/script.js"></script>}
   </head>
   <body>
     <Sky />

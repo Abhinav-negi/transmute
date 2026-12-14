@@ -20,7 +20,7 @@
 Popular one-click pages: [MP4 to MP3](https://transmute-pi.vercel.app/convert/mp4-to-mp3) · [HEIC to JPG](https://transmute-pi.vercel.app/convert/heic-to-jpg) · [MOV to MP4](https://transmute-pi.vercel.app/convert/mov-to-mp4) · [JPG to PDF](https://transmute-pi.vercel.app/convert/jpg-to-pdf) · [PNG to WebP](https://transmute-pi.vercel.app/convert/png-to-webp) · [WAV to MP3](https://transmute-pi.vercel.app/convert/wav-to-mp3) · [MP4 to GIF](https://transmute-pi.vercel.app/convert/mp4-to-gif)
 
 ## Why it's different
-- **Private:** the web app runs [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm), pdf.js and pdf-lib inside your browser. Your files never leave your device: no uploads, no accounts, no tracking.
+- **Private:** the web app runs [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm), pdf.js and pdf-lib inside your browser. Your files never leave your device: no uploads, no accounts, no cookies or personal tracking (anonymous visit counts only).
 - **Folders in, folders out:** drop a whole folder, untick file types or single files, and get the same folder structure back, as a ZIP on the web or written straight to disk on the desktop.
 - **Installable and offline:** the website is a PWA.
 - **Built for editors:** the Resolve-ready mode copies ProRes video untouched and only converts the audio. It locks variable-frame-rate phone footage to a constant rate so the audio stays in sync.
